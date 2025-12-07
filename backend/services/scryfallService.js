@@ -3,7 +3,7 @@ const axios = require("axios");
 const http = axios.create({
   baseURL: "https://api.scryfall.com",
   headers: {
-    "User-Agent": "Orchard-MTG-App/1.0 (https://example.com)",
+    "User-Agent": "Orchard-MTG-App/1.0 (https://localhost:8080)",
     "Accept": "application/json"
   }
 });

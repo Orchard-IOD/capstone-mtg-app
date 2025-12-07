@@ -8,8 +8,9 @@ const {
 } = require("../controllers/cardController");
 
 router.get("/search", searchCards);
-router.get("/:id", getCardById);
 router.post("/save", saveCard);
 router.get("/saved", getSavedCards);
+router.get("/:id", getCardById);
+
 
 module.exports = router;
