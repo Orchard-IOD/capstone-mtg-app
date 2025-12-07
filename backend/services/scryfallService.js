@@ -1,0 +1,26 @@
+const axios = require("axios");
+
+const http = axios.create({
+  baseURL: "https://api.scryfall.com",
+  headers: {
+    "User-Agent": "Orchard-MTG-App/1.0 (https://example.com)",
+    "Accept": "application/json"
+  }
+});
+
+// Search cards
+exports.searchCards = async (query) => {
+  const q = query.name || query.q || "";
+
+  const res = await http.get(`/cards/search`, {
+    params: { q }
+  });
+
+  return res.data.data;
+};
+
+// Get card by Scryfall ID
+exports.getCardById = async (id) => {
+  const res = await http.get(`/cards/${id}`);
+  return res.data;
+};
