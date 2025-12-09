@@ -2,6 +2,11 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
 const savedCardSchema = new Schema({
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+  },
   scryfallId: {
     type: String,
     required: true,
@@ -34,6 +39,15 @@ const savedCardSchema = new Schema({
   smallImageUrl: {
     type: String,
     default: "",
+  },
+  quantity: {
+    type: Number,
+    // default: 1
+  },
+  purchaseUris: {
+    tcgplayer: { type: String, default: "" },
+    cardmarket: { type: String, default: "" },
+    cardhoarder: { type: String, default: "" }
   },
   createdAt: {
     type: Date,

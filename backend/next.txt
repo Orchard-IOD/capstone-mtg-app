@@ -1,0 +1,1 @@
+If you want, the next step could be adding nested sub-collections / sideboards and endpoints for updating/deleting cards and collections, making it a fully functional MTG deck manager.
