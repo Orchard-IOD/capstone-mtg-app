@@ -28,6 +28,15 @@ const savedCardSchema = new Schema({
     type: String,
     default: "",
   },
+  setId: {
+    type: String,
+    required: false,
+    default: "",
+  },
+  set: {
+    type: String,
+    default: ""
+  },
   setName: {
     type: String,
     default: "",

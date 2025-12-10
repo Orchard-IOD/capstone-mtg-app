@@ -1,0 +1,82 @@
+{
+  "info": {
+    "_postman_id": "a9b922fe-cf10-4414-b846-5ed3b22ee6d9",
+    "name": "MTG Deckbuilder API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Saved Cards",
+      "item": [
+        {
+          "name": "Create Saved Card",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"scryfallId\": \"123-test\",\n    \"name\": \"Test Card\",\n    \"manaCost\": \"{G}\",\n    \"cmc\": 1,\n    \"typeLine\": \"Creature — Elf\",\n    \"imageUrl\": \"http://example.com/test.jpg\",\n    \"set_id\": \"mkm\",\n    \"set\": \"mkm\",\n    \"set_name\": \"Murders at Karlov Manor\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/savedCards",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "savedCards"]
+            }
+          }
+        },
+        {
+          "name": "Get Saved Card",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8080/api/savedCards/{{savedCardId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Collections",
+      "item": [
+        {
+          "name": "Create Collection",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"userId\": \"USER123\",\n    \"name\": \"Test Commander Deck\",\n    \"type\": \"Commander\",\n    \"cards\": []\n}"
+            },
+            "url": "http://localhost:8080/api/collections/create"
+          }
+        },
+        {
+          "name": "Add Card to Collection",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qty\": 1\n}"
+            },
+            "url": "http://localhost:8080/api/collections/{{collectionId}}/add-card/{{cardId}}"
+          }
+        },
+        {
+          "name": "Run Validators",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8080/api/collections/{{collectionId}}/validate"
+          }
+        },
+        {
+          "name": "Get Collection",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8080/api/collections/{{collectionId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

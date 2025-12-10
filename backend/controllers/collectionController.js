@@ -1,18 +1,15 @@
 const Models = require("../models");
+const validateCollection = require("../validators/collectionValidator");
 
 exports.createCollection = async (req, res) => {
   try {
     const { userId, name, type, cards } = req.body;
-    const collection = await Models.Collection.create({
-      name,
-      type,
-      userId: userId,
-      cards,
-    });
 
-    await Models.User.findByIdAndUpdate(userId, {
-      $push: { collections: collection._id },
-    });
+    const { valid, message } = validateCollection(type, { name, cards });
+    if (!valid) return res.status(400).json({ message });
+
+    const collection = await Models.Collection.create({ name, type, userId, cards });
+    await Models.User.findByIdAndUpdate(userId, { $push: { collections: collection._id } });
 
     res.json(collection);
   } catch (err) {

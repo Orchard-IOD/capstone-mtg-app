@@ -7,7 +7,7 @@ const collectionSchema = new Schema({
 //   collection type - Commander, Set, Deck&Sideboard, Custom
 type: {
     type: String,
-    enum: [ "Commander", "Set", "DeckList", "Custom"],
+    enum: [ "Commander", "Standard", "Set", "Custom"],
     required: true
 },
 
