@@ -1,11 +1,12 @@
-module.exports = function validateCardQuantity(payload) {
-  const { cards } = payload;
+module.exports = (collection) => {
+  const errors = [];
+  const warnings = [];
 
-  for (const card of cards) {
-    if (card.quantity && card.quantity < 0) {
-      return { valid: false, message: "Card quantity cannot be negative." };
+  for (const card of collection.cards || []) {
+    if (card.quantity !== undefined && card.quantity <= 0) {
+      errors.push(`"${card.name}" has invalid quantity: ${card.quantity}.`);
     }
   }
 
-  return { valid: true };
+  return { errors, warnings };
 };

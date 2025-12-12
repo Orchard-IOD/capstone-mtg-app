@@ -1,14 +1,18 @@
-const standardLegalSets = ["MKM", "OTJ", "WOE", "LTR"]; // Example
+const legalSets = [
+  "woe", "otj", "mkm", "mh3", "blb"
+];
 
-module.exports = function legalSetValidator(payload) {
-  for (const card of payload.cards) {
-    if (!standardLegalSets.includes(card.set)) {
-      return {
-        valid: false,
-        message: `Card "${card.name}" is not legal in the current Standard rotation.`
-      };
-    }
-  }
+module.exports = (collection) => {
+  const errors = [];
+  const warnings = [];
 
-  return { valid: true };
+  collection.cards.forEach(card => {
+    if (!legalSets.includes(card.set))
+      errors.push(`"${card.name}" is not from a Standard legal set.`);
+  });
+
+  return { errors, warnings: [] };
 };
+
+
+//update  currently legal Standard format - December 2025

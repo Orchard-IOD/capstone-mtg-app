@@ -1,17 +1,18 @@
 const bannedList = [
-    "Ancestral Recall", 
-    "Black Lotus", 
-    "Time Walk"
-]; // add true list later
+  "Ancestral Recall",
+  "Black Lotus",
+  "Time Walk"
+]; // replace with full list later
 
-module.exports = function validateCommanderBannedList(payload) {
-  for (const card of payload.cards) {
+module.exports = (collection) => {
+  const errors = [];
+  const warnings = [];
+
+  for (const card of collection.cards || []) {
     if (bannedList.includes(card.name)) {
-      return {
-        valid: false,
-        message: `Card "${card.name}" is banned in Commander.`,
-      };
+      errors.push(`Card "${card.name}" is banned in Commander.`);
     }
   }
-  return { valid: true };
+
+  return { errors, warnings };
 };

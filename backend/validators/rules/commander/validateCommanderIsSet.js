@@ -1,17 +1,19 @@
-module.exports = function validateCommanderIsSet(payload) {
-  const { setId } = payload;
+module.exports = (collection) => {
+  const errors = [];
+  const warnings = [];
 
-  // skip check if not using sets
-  if (!setId) return { valid: true };
+  const { setId, cards } = collection;
 
-  for (const card of payload.cards) {
+  // skip rule if collection does not enforce set restrictions
+  if (!setId) return { errors, warnings };
+
+  for (const card of cards || []) {
     if (card.setId !== setId) {
-      return {
-        valid: false,
-        message: `Card "${card.name}" is not from the required set "${setId}".`
-      };
+      errors.push(
+        `"${card.name}" is not from the required set "${setId}".`
+      );
     }
   }
 
-  return { valid: true };
+  return { errors, warnings };
 };

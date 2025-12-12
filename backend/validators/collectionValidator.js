@@ -1,40 +1,50 @@
-const sharedRules = [
-  require("./rules/shared/validateCardExists"),
-  require("./rules/shared/validateCardQuantity")
-];
+const rules = require('./index');
 
-// COMMANDER rules
-const commanderRules = [
-  require("./rules/commander/validateCommanderBannedList"),
-  require("./rules/commander/validateCommanderColors"),
-  require("./rules/commander/validateCommanderDeckSize"),
-  require("./rules/commander/validateCommanderIsLegendary"),
-  require("./rules/commander/validateCommanderIsSet"),
-  require("./rules/commander/validateSingletonRule")
-];
+module.exports = function validateCollection(collection) {
+  const errors = [];
+  const warnings = [];
 
-// STANDARD rules
-const standardRules = [
-  require("./rules/standard/validateStandardDeckSize"),
-  require("./rules/standard/validateStandardMaxCopies"),
-  require("./rules/standard/validateStandardLegalSet")
-];
-
-const validatorMap = {
-  Commander: [...sharedRules, ...commanderRules],
-  Standard: [...sharedRules, ...standardRules],
-  Set: [...sharedRules],    // Add set-specific rules later
-  Custom: [...sharedRules]  // Custom has only shared basics for now
-};
-
-module.exports = function validateCollection(type, payload) {
-  const rules = validatorMap[type];
-  if (!rules) return { valid: false, message: "Invalid collection type." };
-
-  for (const rule of rules) {
-    const result = rule(payload);
-    if (!result.valid) return result;
+  // 1. Shared rules (apply to all types)
+  if (rules.shared) {
+    for (const rule of rules.shared) {
+      const result = rule.run(collection);
+      errors.push(...result.errors);
+      warnings.push(...result.warnings);
+    }
   }
 
-  return { valid: true };
+  // 2. Format-level collections (game formats)
+  const formatGroups = ["Commander", "Standard", "Modern", "Limited"];
+  if (formatGroups.includes(collection.type)) {
+    const groupKey = collection.type.toLowerCase(); // e.g. 'standard'
+    if (rules[groupKey]) {
+      for (const rule of rules[groupKey]) {
+        const result = rule.run(collection);
+        errors.push(...result.errors);
+        warnings.push(...result.warnings);
+      }
+    }
+  }
+
+  // 3. Card-collection types
+  const cardCollectionGroups = [
+    "DeckList",
+    "SetCollection",
+    "GeneralCollection",
+    "Binder"
+  ];
+
+  if (cardCollectionGroups.includes(collection.type)) {
+    const groupKey = collection.type.replace(/([A-Z])/g, m => m.toLowerCase());
+    // DeckList → "decklist", SetCollection → "setcollection"
+    if (rules[groupKey]) {
+      for (const rule of rules[groupKey]) {
+        const result = rule.run(collection);
+        errors.push(...result.errors);
+        warnings.push(...result.warnings);
+      }
+    }
+  }
+
+  return { errors, warnings };
 };

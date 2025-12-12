@@ -1,17 +1,19 @@
-module.exports = function validateStandardMaxCopies(payload) {
+module.exports = (collection) => {
+  const errors = [];
+  const warnings = [];
+
   const counts = {};
+  
+  const basicLands = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
 
-  for (const card of payload.cards) {
-    const id = card.scryfallId;
-    counts[id] = (counts[id] || 0) + 1;
+  for (const card of collection.cards || []) {
+    const name = card.name;
+    counts[name] = (counts[name] || 0) + 1;
 
-    if (counts[id] > 4) {
-      return {
-        valid: false,
-        message: `Standard rule: too many copies of "${card.name}". Max is 4.`
-      };
+    if (!basicLands.includes(name) && counts[name] > 4) {
+      errors.push(`"${name}" exceeds the Standard maximum of 4 copies.`);
     }
   }
 
-  return { valid: true };
+  return { errors, warnings };
 };

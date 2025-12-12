@@ -1,19 +1,21 @@
 const Models = require("../models");
-const validateCollection = require("../validators/collectionValidator");
+const collectionValidator = require("../validators/collectionValidator");
 
 exports.createCollection = async (req, res) => {
   try {
-    const { userId, name, type, cards } = req.body;
-
-    const { valid, message } = validateCollection(type, { name, cards });
-    if (!valid) return res.status(400).json({ message });
-
-    const collection = await Models.Collection.create({ name, type, userId, cards });
-    await Models.User.findByIdAndUpdate(userId, { $push: { collections: collection._id } });
-
-    res.json(collection);
+    const { userId, name, type, cards = [], subCollections = [] } = req.body;
+    const collection = new Models.Collection({
+      userId,
+      name,
+      type,
+      cards,
+      subCollections,
+    });
+    await collection.save();
+    res.status(201).json(collection);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    console.error("Create Collection Error:", err);
+    res.status(500).json({ error: "Failed to create collection" });
   }
 };
 
@@ -50,12 +52,33 @@ exports.getUserCollections = async (req, res) => {
   try {
     const { userId } = req.params;
 
-    const collections = await Models.Collection.find({ userId: userId }).populate(
-      "cards"
-    );
+    const collections = await Models.Collection.find({
+      userId: userId,
+    })
+      .populate("cards")
+      .populate("subCollections");
 
     res.json(collections);
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+};
+
+exports.validateCollection = async (req, res) => {
+  try {
+    const collection = await Models.Collection.findById(req.params.id)
+      .populate("cards")
+      .populate("subCollections");
+
+    if (!collection) {
+      return res.status(404).json({ error: "Collection not found" });
+    }
+
+    const result = collectionValidator(collection);
+
+    res.json(result);
+  } catch (err) {
+    console.error("Validation Error:", err);
+    res.status(500).json({ error: "Validation failed" });
   }
 };

@@ -1,6 +1,12 @@
-module.exports = function validateStandardDeckSize(payload) {
-  const size = payload.cards.length;
-  if (size < 60) return { valid: false, message: "Standard deck must be at least 60 cards." };
-  if (size > 200) return { valid: false, message: "Deck too large. Limit is 200 cards." };
-  return { valid: true };
+module.exports = (collection) => {
+  const errors = [];
+  const warnings = [];
+
+  const cards = collection.cards || [];
+
+  if (cards.length < 60) {
+    errors.push("Standard decks must contain at least 60 cards.");
+  }
+
+  return { errors, warnings };
 };

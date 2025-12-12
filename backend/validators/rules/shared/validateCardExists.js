@@ -1,7 +1,17 @@
-module.exports = function validateCardExists(payload) {
-  const { cards } = payload;
-  if (!cards || !Array.isArray(cards)) {
-    return { valid: false, message: "Cards must be an array." };
+module.exports = (collection) => {
+  const errors = [];
+  const warnings = [];
+
+  if (!Array.isArray(collection.cards)) {
+    errors.push("Cards must be an array.");
+    return { errors, warnings };
   }
-  return { valid: true };
+
+  collection.cards.forEach((card, index) => {
+    if (!card || !card._id) {
+      errors.push(`Card at index ${index} is missing or invalid.`);
+    }
+  });
+
+  return { errors, warnings };
 };

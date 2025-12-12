@@ -1,16 +1,15 @@
-module.exports = function validateSingletonRule(payload) {
-  const counts = {};
+module.exports = (collection) => {
+  const errors = [];
+  const warnings = [];
 
-  for (const card of payload.cards) {
-    counts[card.scryfallId] = (counts[card.scryfallId] || 0) + 1;
+  const commanderDeck = new Set();
 
-    if (counts[card.scryfallId] > 1) {
-      return {
-        valid: false,
-        message: `Commander singleton rule violated: "${card.name}" appears more than once.`
-      };
+  for (const card of collection.cards) {
+    if (commanderDeck.has(card.scryfallId)) {
+      errors.push(`"${card.name}" violates Commander singleton rule.`);
     }
+    commanderDeck.add(card.scryfallId);
   }
 
-  return { valid: true };
+  return { errors, warnings };
 };
