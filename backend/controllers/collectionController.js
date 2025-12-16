@@ -281,3 +281,79 @@ exports.removeSubCollection = async (req, res) => {
     res.status(500).json({ message: "Error removing sub-collection", error });
   }
 };
+
+
+exports.updateCardQuantity = async (req,res) => {
+  try {
+    const userId = req.user.id;
+    const { collectionId, cardId } = req.params;
+    const { quantity } = req.body;
+
+    // input validation
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      return res.status(400).json({
+        message: "Quantity must be an integer >= 1"
+      });
+    }
+
+    // find collection by user
+    const collection = await Models.Collection
+      .findOne({_id: collectionId, userId})
+      .populate("cards.card");
+
+    if (!collection) {
+      return res.status(404).json({
+        meassage: "Collection not found"
+      });
+    }
+
+    // find card in collection
+    const cardInCollection = collection.cards.find(
+      (card) => card.card._id.toString() === cardId
+    );
+
+    if(!cardInCollection) {
+      return res.status(404).json({
+        message: "Card not found in collection"
+      });
+    }
+
+    // update quantity
+    cardInCollection.quantity += quantity;
+
+    // validate before saving
+    const { errors, warnings } = validateCollection(collection);
+
+    if (errors.length) {
+      return res.status(400).json({
+        message: "Collection validation failed",
+        errors
+      })
+    }
+
+    // save if valid
+    await collection.save();
+
+    const updatedCard = collection.cards.find(
+  (entry) => entry.card._id.toString() === cardId
+);
+
+res.json({
+  message: "Quantity updated",
+  card: {
+    id: updatedCard.card._id,
+    name: updatedCard.card.name,
+    quantity: updatedCard.quantity
+  },
+    warnings,
+    collection
+  });
+
+  }catch (error) {
+    console.error("Update quantity error:", error);
+    res.status(500).json({
+      message: "Error updating quantity",
+      error
+    });
+  }
+}
