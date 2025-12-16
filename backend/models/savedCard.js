@@ -49,10 +49,6 @@ const savedCardSchema = new Schema({
     type: String,
     default: "",
   },
-  quantity: {
-    type: Number,
-    // default: 1
-  },
   purchaseUris: {
     tcgplayer: { type: String, default: "" },
     cardmarket: { type: String, default: "" },

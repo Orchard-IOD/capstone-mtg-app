@@ -7,9 +7,15 @@ module.exports = (collection) => {
     return { errors, warnings };
   }
 
-  collection.cards.forEach((card, index) => {
-    if (!card || !card._id) {
-      errors.push(`Card at index ${index} is missing or invalid.`);
+  collection.cards.forEach((entry, index) => {
+    if (!entry.card) {
+      errors.push(`Card entry at index ${index} is missing card reference.`);
+      return;
+    }
+
+    // populated SavedCard check
+    if (!entry.card.name) {
+      errors.push("A card has no name — card data is corrupted.");
     }
   });
 

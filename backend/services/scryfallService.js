@@ -9,11 +9,13 @@ const http = axios.create({
 });
 
 // Search cards
-exports.searchCards = async (query) => {
-  const q = query.name || query.q || "";
+exports.searchCards = async (q) => {
+  if (!q || q.trim() === "") {
+    throw new Error("Query is required");
+  }
 
   const res = await http.get(`/cards/search`, {
-    params: { q }
+    params: { q: q.trim() }
   });
 
   return res.data.data;

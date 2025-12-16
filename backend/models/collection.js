@@ -2,48 +2,57 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
 const collectionSchema = new Schema({
-  name: { type: String, required: true },
+  name: { 
+    type: String, 
+    required: true,
+    unique: true
+   },
 
-//   collection type - Commander, Set, Deck&Sideboard, Custom
-type: {
+  //   collection type - Commander, Set, Deck&Sideboard, Custom
+  type: {
     type: String,
     enum: [
+      "Binder",
       "Commander",
-      "Standard",
-      "Modern",
-      "Limited",
       "DeckList",
-      "SetCollection",
       "GeneralCollection",
-      "Binder"
+      "Limited",
+      "Modern",
+      "SetCollection",
+      "Standard",
     ],
-    required: true
-},
+    required: true,
+  },
 
-userId: { 
-    type: mongoose.Schema.Types.ObjectId, 
-    ref: "User", 
-    required: true 
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
   },
 
   cards: [
     {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "SavedCard"
-    }
+      card: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "SavedCard",
+        required: true,
+      },
+      quantity: {
+        type: Number,
+        default: 1,
+      },
+    },
   ],
 
   // ?sub-collections, - sideboards ...
   subCollections: [
     {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Collection"
-    }
+      ref: "Collection",
+    },
   ],
 
-  createdAt: { type: Date, default: Date.now }
+  createdAt: { type: Date, default: Date.now },
 });
 
 module.exports = mongoose.model("Collection", collectionSchema);
-
-

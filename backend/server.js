@@ -7,7 +7,7 @@ const connectDB = require("./config/db");
 connectDB();
 
 const authRoutes = require("./routes/authRoutes");
-const cardRoutes = require("./routes/savedCardRoutes");
+const cardRoutes = require("./routes/cardRoutes");
 const collectionRoutes = require("./routes/collectionRoutes");
 const validationRoutes = require("./routes/validatorRoutes");
 

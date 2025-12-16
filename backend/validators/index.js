@@ -1,29 +1,27 @@
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
 function loadRules() {
-  const rulesDir = path.join(__dirname, 'rules');
+  const rulesDir = path.join(__dirname, "rules");
   const groups = {};
 
-  const groupDirs = fs.readdirSync(rulesDir);
-
-  for (const group of groupDirs) {
+  for (const group of fs.readdirSync(rulesDir)) {
     const groupPath = path.join(rulesDir, group);
     if (!fs.lstatSync(groupPath).isDirectory()) continue;
 
-    groups[group] = [];
+    const key = group.toLowerCase(); // 🔑 normalize group names
+    groups[key] = [];
 
-    const ruleFiles = fs.readdirSync(groupPath);
+    for (const file of fs.readdirSync(groupPath)) {
+      if (!file.endsWith(".js")) continue;
 
-    for (const file of ruleFiles) {
-      if (!file.endsWith('.js')) continue;
+      const ruleFn = require(path.join(groupPath, file));
 
-      const rule = require(path.join(groupPath, file));
+      if (typeof ruleFn !== "function") {
+        console.error(`Validator ${file} must export a function`);
+      }
 
-      groups[group].push({
-        name: file.replace('.js', ''),
-        run: rule
-      });
+      groups[key].push(ruleFn);
     }
   }
 
