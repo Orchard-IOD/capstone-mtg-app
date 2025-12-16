@@ -45,48 +45,101 @@ ROUTE http://localhost:8080/api/auth
     "password": "hpw123"
     }
 
-POSTMAN ENV VARIABLE - Post-res script - saves id
-- const res = pm.response.json();
-- pm.environment.set("userId", res._id);
+POSTMAN ENV VARIABLE 
+- Post-res script - saves id, token
+    const res = pm.response.json();
+    pm.environment.set("USER_ID", res.user._id);
 
 🔹PAYLOAD 
-- _id: "693e0c5af32668d2c6766582"
-- userName, email,password(hashed),
-  savedCards[],collections[],timestamps
-
+{
+    "user": {
+        "userName": "orchard",
+        "email": "orchard@example.com",
+        "password": "$2b$10$shLw10nc8Gasjh6V7EzQn.yGiulU/Tk.LuoP8cv5usZY/U3FWWJ9G",
+        "savedCards": [],
+        "collections": [],
+        "_id": "6940c7508223c5911f71762f",
+        "createdAt": "2025-12-16T02:43:28.574Z",
+        "updatedAt": "2025-12-16T02:43:28.574Z",
+        "__v": 0
+    }
+}
 -------------------------------------------------
 
 🔹LOGIN USER🔹- working ✓
 =================================================
 🔹ROUTE POST /login 
+
 🔹BODY
 {
 "email": "orchard@example.com",
 "password": "hpw123"
 }
+
+🔹POSTMAN ENV VARIABLE
+    const res = pm.response.json();
+    pm.environment.set("TOKEN", res.token);
+
+🔹NOTES
+- JWT used to securely transmit information 
+between a client and a server as a JSON object
+- used with authMiddleware.js{}
+
 🔹PAYLOAD 
-- token: "eyJhbGciO...."
-- userId: "693e0c5af32668d2c6766582"
+{
+    "message": "Login successful",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5NDBiYjRkODIyM2M1OTExZjcxNzYyNyIsImlhdCI6MTc2NTg1MDA5NSwiZXhwIjoxNzY2NDU0ODk1fQ.Lgy0r6YG5pPvsPheQx50EkNF5hUffQJc24CN2sgoDhk",
+    "user": {
+        "id": "6940bb4d8223c5911f717627",
+        "email": "orchard@example.com"
+    }
+}
 =================================================
 
 
 =================================================
-🔹🔹🔹🔹🔹🔹 SAVEDCARD 🔹🔹🔹🔹🔹🔹🔹🔹🔹
-    - search/save/retreive/show card   
+🔹🔹🔹🔹🔹🔹🔹 CARDS API 🔹🔹🔹🔹🔹🔹🔹🔹
 =================================================
 ROUTE /api/cards
 =================================================
+🔹🔹🔹SEARCH CARD USING SCRYFALL API 🔹🔹🔹🔹
 
-🔹🔹🔹SEARCH CARD🔹🔹🔹 - working ✓
+  - External - PUBLIC - routes (no token rqd)
+  - uses Scryfall API to search
+  - uses scryfallController 
 =================================================
-🔹ROUTEGET /search?q=black+lotus  - working ✓
+🔹SEARCH
+🔹ROUTE GET /sf/search?q=black+lotus  - working ✓
+
 🔹PAYLOAD - [{...},{...}]
 -------------------------------------------------
+🔹SEARCH
+🔹ROUTE GET /sf/bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd
+  - uses scryfall id
+
+🔹PAYLOAD - {...}
+
+=================================================
+🔹🔹🔹SEARCH CARD USING INTERNAL ROUTES 🔹🔹🔹 
+=================================================
+- Internal routes - search/save/retreive/show 
+  - uses savedCardController  
+  - All Internal requests are protected using 
+      authMiddleware
+  - All Internal requests require:
+    - Authorization: Bearer {{TOKEN}} in headers
+=================================================
+🔹SEARCH
+- pre-req: a saved card
+🔹ROUTE GET /search?q=black+lotus  - working ✓
+🔹PAYLOAD - [{...},{...}]
+-------------------------------------------------
+🔹SEARCH
 🔹ROUTE GET /bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd 
     use SF card id as param - working ✓
 🔹PAYLOAD - { ...Black Lotus }
--------------------------------------------------
 
+=================================================
 🔹🔹🔹CARDS TO SAVE 🔹🔹🔹 
 =================================================
 CARDS - SFid
@@ -94,6 +147,8 @@ CARDS - SFid
 LEGAL
 - Llanowar Elves: 6a0b230b-d391-4998-a3f7-7b158a0ec2cd L
 - Absolving Lammasu: bd6e71a1-713e-4eca-bd65-9f0638c16794 L
+- Honored Dreyleader: bc5ee537-52e1-474a-9326-dfacc2a758ab L
+- Seasoned Warrenguard: 90873995-876f-4e89-8bc7-41a74f4d931f L
 NOT LEGAL
 - Alabaster Dragon: 3a2fcc23-ac09-4ada-b194-424739c9c734 NL
 - Azure Drake: 6653bce7-b0fc-49e3-8f45-f0bfcade8870 NL
@@ -106,7 +161,7 @@ NOT LEGAL
 
 
 🔹Cards to test MODERN validation
-LEGAL NOT LEGAL
+LEGAL 
 - Deathgazer: 76502ffc-a26b-4207-a565-044898875f43 L
 - Llanowar Elves: 6a0b230b-d391-4998-a3f7-7b158a0ec2cd L
 - Azure Drake: 6653bce7-b0fc-49e3-8f45-f0bfcade8870 L
@@ -134,74 +189,85 @@ NOT LEGAL
 - Time Walk: 70901356-3266-4bd9-aacc-f06c27271de5 NL
 - Black Lotus: bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd NL
     (actually Banned from Commander decks)
--------------------------------------------------
 
+=================================================
 🔹🔹🔹SAVE CARD🔹🔹🔹 - working ✓
 =================================================
+🔹ROUTE POST /api/cards/save - working ✓
 
-🔹ROUTEPOST /api/cards/save - working ✓
 🔹BODY
 - use scryfallId not mongodb _id
 {
-  "userId": "{{userId}}",
-  "scryfallId": "6a0b230b-d391-4998-a3f7-7b158a0ec2cd",
+  "scryfallId": "90873995-876f-4e89-8bc7-41a74f4d931f",
 }
 
 🔹PAYLOAD
-{"userId":{{ userId }},"scryfallId":"6a0b230b-d391-4998-a3f7-7b158a0ec2cd","name":"Llanowar Elves","manaCost":"{G}","cmc":1,"typeLine":"Creature — Elf Druid","setId":"...","set":"fdn","setName":"Foundations",... "quantity":2, ..."_id":"693cabb1d6d94c5642ceeaaa","createdAt":"2025-12-12T23:56:33.164Z","__v":0}
+{
+    "message": "Card saved",
+    "savedCard": {
+        "userId": "693f8122fa856235661df5d8",
+        "scryfallId": "90873995-876f-4e89-8bc7-41a74f4d931f",
+        "name": "Seasoned Warrenguard",
+        ...
+        },
+        "_id": "694081220591e6b9ef560c32",
+        "createdAt": "2025-12-15T21:44:02.951Z",
+        "__v": 0
+}
 -------------------------------------------------
 TEST - duplicate save
   no duplicate saved
--------------------------------------------------
-
-
-🔹🔹🔹SHOW SAVED CARDS🔹🔹🔹 - working ✓
-=================================================
-- use mdb user _id
-🔹ROUTE GET /api/cards//saved/{{userId}} - working ✓
-🔹PAYLOAD [{...}, ...]
 -------------------------------------------------
 
 🔹🔹🔹DELETE SAVED CARD🔹🔹🔹 
 =================================================
 🔹ROUTE DELETE /api/cards/delete - working ✓
 - use scryfallId not mongodb _id
+
 🔹BODY
 {
   "userId": {{userId}},
   "scryfallId": "9766a427-2bb3-4028-a502-d1194cdc93aa"
 }
+
 🔹PAYLOAD
 {"message":"Card deleted successfully","card":{ ... "scryfallId":"9766a427-2bb3-4028-a502-d1194cdc93aa","name":"Battle Cry Goblin", ...}}
 -------------------------------------------------
 
+🔹🔹🔹GET ALL SAVED CARDs FOR A USER🔹🔹🔹 
+=================================================
+🔹ROUTE  GET {{BASE_URL}}/api/cards/saved-  working ✓
+- user id passed through headers JWT
+
+🔹PAYLOAD
+[{...card}, {...card}, ...]
+
+
+
 
 
 =================================================
-🔹🔹 COLLECTION - create a card collection 🔹🔹
+🔹🔹 COLLECTION - a place to collect cards 🔹🔹
 =================================================
 Colection types:
-      - Binder,
-      - Commander,
-      - DeckList,
-      - GeneralCollection,
-      - Limited,
-      - Modern,
-      - SetCollection,
-      - Standard",
-    refer to collection validators below
+  - Binder,
+  - Commander,
+  - DeckList,
+  - GeneralCollection,
+  - Limited,
+  - Modern,
+  - SetCollection,
+  - Standard",
+  - Pauper: - {"error":"Failed to create collection"}
+Refer to collection validators below
 =================================================
 🔹ROUTE /api/collections
 =================================================
-
-
 🔹🔹🔹CREATE COLLECTION🔹🔹🔹 
 =================================================
-🔹ROUTE /api/collections🔹 
+🔹CREATE EMPTY COLLECTION🔹- working ✓
 =================================================
-🔹CREATE EMPTY COLLECTION🔹
-=================================================
-🔹ROUTE POST /api/collections/create🔹 - working ✓
+🔹ROUTE POST /api/collections/create🔹 
 - use mongodb id for user 
 - initial collection creation without 
     - cards
@@ -211,7 +277,7 @@ Colection types:
 - create collection for all types
 {
   "userId": "{{userId}}",
-  "name": "FIrst Standard Deck",
+  "name": "First Standard Deck",
   "type": "Standard"
 }
 
@@ -228,223 +294,180 @@ Colection types:
         "__v": 0
     }
 }
--------------------------------------------------
-Create Standard, Modern, Limited, 
-DeckList, SetCollection, GeneralCollection, Binder
-                                          working ✓
 
-Pauper:
-{"error":"Failed to create collection"}
--------------------------------------------------
-
-🔹ADD CARDS TO COLLECTION🔹
 =================================================
-🔹ROUTE POST /api/collections/addCard 
+🔹🔹CREATE COLLECTION WITH CARDS🔹🔹 - working ✓
+=================================================
+🔹ROUTE POST /api/collections/🔹- working ✓
+
+🔹BODY
+- use mongoDB ids 
+{
+  "userId": "{{userId}}",
+  "name": "Standard Deck created wt cards",
+  "type": "Standard",
+  "cards": [
+    {
+      "card": "6940cbb88223c5911f717642",
+      "quantity": 2 <-------------------------
+    }
+  ]
+}
+
+🔹PAYLOAD
+{
+    "collection": {
+        "name": "Second Standard Deck",
+        "type": "Standard",
+        "userId": "6940c7508223c5911f71762f",
+        "cards": [
+            {
+                "card": "6940cbb88223c5911f717642",
+                "quantity": 1, <-------------------------
+                "_id": "6940cfd30372f8b3e8509238"
+            }
+        ],
+        "subCollections": [],
+        "_id": "6940cfd30372f8b3e8509237",
+        "createdAt": "2025-12-16T03:19:47.655Z",
+        "__v": 0
+    }
+
+
+=================================================
+🔹ADD CARD TO COLLECTION🔹
+=================================================
+🔹ROUTE POST /api/collections/:collectionId/add-card
+
 🔹BODY
 - use mongoDB ids 
 - use collection mdb ids 
 {
-  "collectionId": "693e2fa6d1c81df56e87fb2c",
-  "cardId": "693e14cbe1015930843a06ec",  //Legal
-  "quantity": 2
+  "cardId": "6940cbb88223c5911f717642",
+  "quantity": 2  <-------------------------
 }
-🔹PAYLOAD
-_id: ObjectId('693e2fa6d1c81df56e87fb2c') // collection _id
-name: "FIrst Standard Deck"
-type: "Standard"
-userId: ObjectId('693e0c5af32668d2c6766582') // user _id
-cards: Array (1)
-  0: Object
-    card: ObjectId('693e14cbe1015930843a06ec') //card _id
-    quantity: 2
-    _id: ObjectId('693e2fdbd1c81df56e87fb31') // subDoc _id
-subCollections: Array (empty)
-createdAt: 2025-12-14T03:31:50.085+00:00
-__v: 1
 
+🔹PAYLOAD
+{
+    "message": "Card added successfully",
+    "collection": {
+        "_id": "6940cd748223c5911f717650",
+        "name": "First Standard Deck",
+        "type": "Standard",
+        "userId": "6940c7508223c5911f71762f",
+        "cards": [
+            {
+                "card": {
+                    "purchaseUris": {...},
+                    "_id": "6940cbb88223c5911f717642",
+                    "userId": "6940c7508223c5911f71762f",
+                    "scryfallId": "bc5ee537-52e1-474a-9326-dfacc2a758ab",
+                    "name": "Honored Dreyleader",
+                    ...
+                },
+                "quantity": 1, <-------------------------
+                "_id": "6940d3100372f8b3e850923e"
+            }
+        ],
+        "subCollections": [],
+        ...
+      },
+    "warnings": [
+        "Standard decks must contain at least 60 cards."
+    ]
+}
 // there is a sub document _id per card/subColl
--------------------------------------------------
 
-
-
-🔹CREATE COLLECTION WITH CARDS🔹
 =================================================
-
-
-
-
-
-
-🔹🔹🔹ADD CARD TO COLLECTION🔹🔹🔹 - working ✓
+🔹DELETE CARD FROM COLLECTION🔹 - working ✓
 =================================================
-🔹ROUTE POST /api/collections/addCard 
-🔹BODY
-- use mongoDB ids 
-- use collection mdb ids 
-{
-  "collectionId": "693cdcfff308f3387cd15161",
-  "cardId": "693cabb1d6d94c5642ceeaaa",
-  "quantity": 2
-}
+DELETE /api/collections/:collId/remove-card/:cardId
+
 🔹PAYLOAD
-{"message":"Error adding card","error":{}}
-although the collection quantity went to 4 ?????
--------------------------------------------------
-
-🔹ROUTE POST /api/collections/addCard 
-🔹BODY
 {
-  "collectionId": "693cdcfff308f3387cd15161",
-  "cardId": "693cb3e7d6d94c5642ceeac0",
-  "quantity": 5
+    "message": "Card removed",
+    "collection": {
+        "_id": "69407d040591e6b9ef560c20",
+        "name": "Second Standard Deck",
+        "type": "Standard",
+        "userId": "693f8122fa856235661df5d8",
+        "cards": [],
+        "subCollections": [],
+        "createdAt": "2025-12-15T21:26:28.517Z",
+        "__v": 2
+    },
+    "warnings": [
+        "Standard decks must contain at least 60 cards."
+    ]
 }
-🔹PAYLOAD - with warnings 
-{"message":"Card added","collection":{"_id":"693cdcfff308f3387cd15161","name":"Standard Deck","type":"Standard","userId":"693c88e967e075e4f8d8df22","cards":[{"card":"693cabb1d6d94c5642ceeaaa","quantity":4,"_id":"693cdcfff308f3387cd15162"},{"card":"693cb3e7d6d94c5642ceeac0","quantity":4,"_id":"693ce804e1e56c7a131ecc57"}],"subCollections":[],"createdAt":"2025-12-13T03:26:55.210Z","__v":1},"warnings":[{"quantity":5,"max":4,"message":"Quantity exceeds max allowed for Standard"},{"code":"MAX_COPIES_EXCEEDED","cardId":"693cb3e7d6d94c5642ceeac0","allowed":4,"actual":5,"collectionType":"Standard","message":"Quantity exceeds max allowed for Standard. Trimmed to 4."}]}
--------------------------------------------------
 
-
-
-🔹Commander Collection
 =================================================
-POST /api/collections/create
-🔹BODY
-{
-  "userId": "693c88e967e075e4f8d8df22",
-  "name": "Commander Deck",
-  "type": "Commander",
-  "cards": []
-}
-🔹PAYLOAD
-{"collection":{"name":"Commander Deck","type":"Commander","userId":"693c88e967e075e4f8d8df22","cards":[],"subCollections":[],"_id":"693ce955e1e56c7a131ecc59","createdAt":"2025-12-13T04:19:33.527Z","__v":0}}
--------------------------------------------------
-
-🔹Add more than one card
--------------------------------------------------
-POST /api/collections/addCard 
-🔹BODY
-{
-  "collectionId": "693cdcfff308f3387cd15161",
-  "cardId": "693cabb1d6d94c5642ceeaaa",
-  "quantity": 2
-}
-🔹PAYLOAD
-{"message":"Card added","collection":{"_id":"693ce955e1e56c7a131ecc59","name":"Commander Deck","type":"Commander","userId":"693c88e967e075e4f8d8df22","cards":[{"card":"693cabb1d6d94c5642ceeaaa","quantity":1,"_id":"693cebbbe1e56c7a131ecc5e"}],"subCollections":[],"createdAt":"2025-12-13T04:19:33.527Z","__v":1},"warnings":[{"quantity":2,"max":1,"message":"Quantity exceeds max allowed for Commander"},{"code":"MAX_COPIES_EXCEEDED","cardId":"693cabb1d6d94c5642ceeaaa","allowed":1,"actual":2,"collectionType":"Commander","message":"Quantity exceeds max allowed for Commander. Trimmed to 1."}]}
-
-
-- 1. add banned card ??????????
-{
-  "collectionId": "693c328792dff19e3d9dea60",
-  "cardId": "693c2b6653c30e9d166b20c2"
-}
-🔹PAYLOAD
-cards: Array (1)
-0: 693c2b6653c30e9d166b20c2
--------------------------------------------------
-- 2. add multiple of a card 
-{
-  "collectionId": "693c328792dff19e3d9dea60",
-  "cardId": "693c28ae53c30e9d166b20b4",
-  "quantity": 2
-}
-🔹PAYLOAD - 
-cards: Array (2)
-1: Object
-  card: 693c28ae53c30e9d166b20b4
-  quantity: 1
-  _id: 693c349592dff19e3d9dea66
--------------------------------------------------
-- did not add a legendary ctr - to trigger val
-
-
-Standard Collection
+🔹GET ALL USER COLLECTIONS🔹- working ✓
 =================================================
-- 1. 
-{
-  "collectionId": "693b500ed732263b7bb6daf3",
-  "cardId": "693b5376d732263b7bb6daf6"
-}
-🔹PAYLOAD
-cards: Array (1)
-0: 693b5376d732263b7bb6daf6 - not in std set []
--------------------------------------------------
-- 2. add multiple of a card - sent > 2 times
-{
-  "collectionId": "693b500ed732263b7bb6daf3",
-  "cardId": "693b5b6dd732263b7bb6db00"
-}
-🔹PAYLOAD - only allowed one ????
-cards: Array (2)
-1: 693b5b6dd732263b7bb6db00
--------------------------------------------------
+🔹ROUTE GET /api/collections/user
 
-
-Modern Collection
-=================================================
-- 1. add card - Time Walk
-{
-  "collectionId": "693b5ea5d732263b7bb6db07",
-  "cardId": "693b6389d732263b7bb6db14"
-}
-🔹PAYLOAD
-{"_id":"693b5ea5d732263b7bb6db07","name":"My Modern Deck","type":"Modern","userId":"693b500ed732263b7bb6daf3","cards": ...
-..."name":"Time Walk","manaCost":"{1}{U}","cmc":2,"typeLine":"Sorcery", ... }
-
-- 2. add banned card - Mox Opal
-{
-  "collectionId": "693b5ea5d732263b7bb6db07",
-  "cardId": "693b684262420178c32f7639"
-}
-🔹PAYLOAD
-mox opal - banned card
-
--------------------------------------------------
-
-🔹GET USER COLLECTIONS🔹- working ✓
-=================================================
-GET /api/collections/user/693b500ed732263b7bb6daf3
 🔹PAYLOAD
 [{ ... }, { ... } ...]
 -------------------------------------------------
 
-🔹GET ONE COLLECTION🔹
+🔹GET ONE COLLECTION🔹 - working ✓
 =================================================
+🔹ROUTE GET /api/collections/69407d040591e6b9ef560c20
 
--------------------------------------------------
-
-🔹REMOVE CARD FROM COLLECTION🔹
-=================================================
-DELETE http://localhost:8080/api/collections/693929de8fea98228dacafc3/remove-card/6938b9b3a4d013364e6de120
 🔹PAYLOAD
--------------------------------------------------
-
+{
+    "_id": "69407d040591e6b9ef560c20",
+    "name": "Second Standard Deck",
+    "type": "Standard",
+    "userId": "693f8122fa856235661df5d8",
+    "cards": [
+        {
+            "card": {
+                "purchaseUris": { ... },
+                "_id": "694081220591e6b9ef560c32",
+                "userId": "693f8122fa856235661df5d8",
+                "scryfallId": "90873995-876f-4e89-8bc7-41a74f4d931f",
+                "name": "Seasoned Warrenguard",
+                ...
+            },
+            "quantity": 1,
+            "_id": "694082610591e6b9ef560c39"
+        }
+    ],
+    "subCollections": [],
+    "createdAt": "2025-12-15T21:26:28.517Z",
+    "__v": 1
+}
 
 =================================================
-🔹VALIDATE A COLLECTION🔹
+🔹DELETE A COLLECTION🔹 - working ✓
 =================================================
-GET http://localhost:8080/api/collections/693b5db7d732263b7bb6db03/validate 
-- Commander collection example - working ✓
+🔹ROUTE DELETE /api/collections/69407e870591e6b9ef560c2c
+
 🔹PAYLOAD
-{"errors":["Card \"Time Walk\" is banned in Commander.","Card \"Black Lotus\" is banned in Commander.","Commander deck must have a legendary creature as commander.","Commander deck must contain exactly one legendary creature, found 0."],"warnings":[]}
--------------------------------------------------
-GET GET http://localhost:8080/api/collections/693b5e60d732263b7bb6db05/validate 
-- Standard collection example - working ✓
-🔹PAYLOAD
-{"errors":["Standard decks must contain at least 60 cards.","\"Black Lotus\" is not from a Standard legal set.","\"Battle Cry Goblin\" is not from a Standard legal set."],"warnings":[]}
--------------------------------------------------
-GET GET http://localhost:8080/api/collections/693b5ea5d732263b7bb6db07/validate 
-- Modern collection example - working ✓
-🔹PAYLOAD
-{"errors":["\"Mox Opal\" is banned in Modern.","Modern decks must contain at least 60 cards."],"warnings":[]}
+{
+    "message": "Collection \"Third Standard Deck\" deleted",
+    "collectionId": "69407e870591e6b9ef560c2c"
+}
 -------------------------------------------------
 
-
-🔹DELETE A COLLECTION🔹
+🔹VALIDATE A COLLECTION🔹- working ✓
 =================================================
+ROUTE POST {{BASE_URL}}/api/collections/69407d040591e6b9ef560c20/validate
 
-
+PAYLOAD
+{
+    "errors": [
+        "\"Llanowar Elves\" is not from a Standard legal set."
+    ],
+    "warnings": [
+        "Standard decks must contain at least 60 cards."
+    ]
+}
+-------------------------------------------------
 
 ===================================================
-COLLECTION VALIDATORS
+🔹COLLECTION VALIDATORS🔹
 ===================================================
 validators/
   collectionValidator.js
@@ -480,7 +503,38 @@ validators/
       validateGeneralCollectionAnyCard.js
     binder/
       validateBinderAnyCard.js
+-------------------------------------------------
+
 =================================================
+🔹VALIDATION TESTING🔹
+=================================================
+TEST add non standard card to standard collection
+
+ROUTE POST {{BASE_URL}}/api/collections/69407d040591e6b9ef560c20/add-card
+
+BODY
+{
+    "cardId": "693fc2f1605d29e0dd67df9b" - Llanowar Elves
+}
+
+PAYLOAD - doesn't save card to collection - working ✓
+{
+    "message": "Collection validation failed",
+    "errors": [
+        "\"Llanowar Elves\" is not from a Standard legal set."
+    ],
+    "warnings": [
+        "Standard decks must contain at least 60 cards."
+    ]
+}
+-------------------------------------------------
+
+
+
+
+
+=================================================
+RESEARCH
 
 Quantity Rules Table (Backend Reference)
 Collection Type	Max Copies	Notes
@@ -509,3 +563,24 @@ TODO's
 
 POTENTIAL TODO's ????
 ✅ Add Vintage Banned and Restricted Cards
+
+
+-------------------------------------------------
+When to include this header
+🔓 DO NOT include token
+
+Public routes:
+
+GET /api/cards/sf/search
+GET /api/cards/sf/:id
+POST /api/auth/login
+POST /api/auth/register
+
+🔐 MUST include token
+
+Protected routes:
+
+POST /api/cards/save
+GET  /api/cards/saved
+POST /api/collections/create
+GET  /api/collections

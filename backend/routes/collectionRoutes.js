@@ -29,7 +29,7 @@ router.delete(
 
 // add card to collection
 router.post(
-  "/:collectionId/add-card",
+  "/:collectionId/add-card/:cardId",
   Controllers.collectionController.addCardToCollection
 );
 

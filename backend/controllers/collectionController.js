@@ -7,13 +7,15 @@ exports.createCollection = async (req, res) => {
     const { name, type, cards = [], subCollections = [] } = req.body;
 
     if (!name || !type) {
-      return res.status(400).json({ message: "Missing required fields" });
+      return res.status(400).json({ 
+        message: "Missing required fields" 
+      });
     }
 
     // Create the collection baseline
     const formattedCards = cards.map((c) => ({
       card: c.card,
-      quantity: c.quantity || 1,
+      quantity: 1,
     }));
 
     const collection = await Models.Collection.create({
@@ -41,8 +43,8 @@ exports.createCollection = async (req, res) => {
 exports.addCardToCollection = async (req, res) => {
   try {
     const userId = req.user.id;  // from JWT
-    const { collectionId } = req.params;
-    const { cardId } = req.body;
+    const { collectionId, cardId } = req.params;
+    
 
     // Validate required params
     if (!collectionId || !cardId) {
