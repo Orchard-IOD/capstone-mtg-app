@@ -1,0 +1,52 @@
+Extract maxCopiesMap into /rules/config.js
+
+Add per-card exceptions (e.g. basic lands) ??? maybe done
+
+Add format-specific rule toggles ... POST cap
+
+Add a /collections/:id/simulate-add endpoint ??????
+
+****
+Convert Standard deck size (60 cards) to a warning instead of error
+Add sideboard support
+Add commander-specific singleton checks
+Add auto-validation on every save
+****
+
+
+if (existing) {
+      existing.quantity += quantity;
+    } else {
+      collection.cards.push({ card: savedCard._id, quantity });
+    }
+
+Split “construction validation” vs “tournament validation” ... POST cap
+
+move auth cleanly into cookies vs headers
+
+add Postman collection–level auth (one place, applies everywhere)
+
+
+++++++++++++++++++++++++++++++++
+Collection Quantity changes happen only via a dedicated update route later
+triggered from frontend
+++++++++++++++++++++++++++++++++
+
+Phase-aware validation (advanced)
+
+You add a flag:
+
+validateCollection(collection, { phase: "build" })
+
+
+Then inside rules:
+
+if (phase === "build") {
+  return { warnings: [...] };
+}
+
+return { errors: [...] };
+
+
+More control, more complexity.
+
