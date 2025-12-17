@@ -2,11 +2,11 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
 const collectionSchema = new Schema({
-  name: { 
-    type: String, 
+  name: {
+    type: String,
     required: true,
-    unique: true
-   },
+    unique: true,
+  },
 
   //   collection type - Commander, Set, Deck&Sideboard, Custom
   type: {
@@ -43,6 +43,12 @@ const collectionSchema = new Schema({
       },
     },
   ],
+  
+  commander: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "SavedCard",
+    default: null,
+  },
 
   // ?sub-collections, - sideboards ...
   subCollections: [

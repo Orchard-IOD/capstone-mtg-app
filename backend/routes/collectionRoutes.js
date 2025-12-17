@@ -12,7 +12,13 @@ router.post("/", Controllers.collectionController.createCollection);
 // get all collections - user
 router.get("/user", Controllers.collectionController.getUserCollections);
 
-// ───────── CARD-LEVEL ROUTES  ─────────
+// ===== card based routes =====
+
+// unset commander route
+router.patch(
+  "/:collectionId/unset-commander",
+  Controllers.collectionController.unsetCommander
+);
 
 // add card to collection (quantity forced to 1 internally)
 router.post(
@@ -32,7 +38,13 @@ router.delete(
   Controllers.collectionController.removeCardFromCollection
 );
 
-// ───────── COLLECTION-LEVEL ROUTES ─────────
+// set commander route
+router.patch(
+  "/:collectionId/commander/:cardId",
+  Controllers.collectionController.setCommander
+)
+
+// ===== collection based routes =====
 
 // validate collection
 router.post("/:id/validate", Controllers.collectionController.validateCollection);

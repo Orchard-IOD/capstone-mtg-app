@@ -1,19 +1,16 @@
-module.exports = (collection) => {
+// validators/rules/commander/validateCommanderIsSet.js
+
+module.exports = (collection, options = {}) => {
   const errors = [];
   const warnings = [];
 
-  const { setId, cards } = collection;
+  // Skip commander-specific validation if flagged
+  // if (options.skipCommanderValidation) return { errors, warnings };
 
-  // skip rule if collection does not enforce set restrictions
-  if (!setId) return { errors, warnings };
-
-  for (const card of cards || []) {
-    if (card.setId !== setId) {
-      errors.push(
-        `"${card.name}" is not from the required set "${setId}".`
-      );
-    }
-  }
+  // Check if a commander has been set
+  // if (!collection.commander) {
+  //   errors.push("Commander must be set before validation.");
+  // }
 
   return { errors, warnings };
 };

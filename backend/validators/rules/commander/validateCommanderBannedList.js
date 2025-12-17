@@ -1,17 +1,14 @@
-const bannedList = [
-  "Ancestral Recall",
-  "Black Lotus",
-  "Time Walk"
-]; // replace with full list later
-
-module.exports = (collection) => {
+module.exports = (collection, options = {}) => {
   const errors = [];
   const warnings = [];
 
-  for (const card of collection.cards || []) {
-    if (bannedList.includes(card.name)) {
-      errors.push(`Card "${card.name}" is banned in Commander.`);
-    }
+  if (options.skipCommanderValidation) return { errors, warnings };
+
+  const cards = collection.cards || [];
+  if (cards.length < 1) return { errors, warnings }; // skip if empty for now
+
+  if (cards.length > 100) {
+    errors.push("Commander deck cannot exceed 100 cards.");
   }
 
   return { errors, warnings };

@@ -1,12 +1,11 @@
-module.exports = (collection) => {
+module.exports = (collection, options = {}) => {
   const errors = [];
   const warnings = [];
 
-  const cards = collection.cards || [];
+  if (options.skipCommanderValidation) return { errors, warnings };
 
-  if (cards.length < 1) {
-    errors.push("Commander deck must have at least 1 card.");
-  }
+  const cards = collection.cards || [];
+  if (cards.length < 1) return { errors, warnings }; // skip if empty for now
 
   if (cards.length > 100) {
     errors.push("Commander deck cannot exceed 100 cards.");

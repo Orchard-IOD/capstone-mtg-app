@@ -1,28 +1,23 @@
-// validators/rules/commander/validateCommanderIsLegendary.js
+module.exports = (collection, options = {}) => {
+  const errors = [];
+  const warnings = [];
 
-module.exports = (collection) => {
-const errors = [];
-const warnings = [];
+  if (options.skipCommanderValidation) return { errors, warnings };
 
-const { cards } = collection;
+  if (!collection.commander) return { errors, warnings };
 
-if (!Array.isArray(cards) || cards.length === 0) {
-errors.push("Commander deck must contain exactly one legendary creature, but no cards were provided.");
-return { errors, warnings };
-}
+  const commanderCard = collection.cards.find(
+    (c) => c?.card?._id?.toString() === collection.commander.toString()
+  )?.card;
 
-// Count Legendary Creatures
-const legendaryCards = cards.filter(
-c =>
-c?.typeLine?.includes("Legendary") &&
-c?.typeLine?.includes("Creature")
-);
+  if (!commanderCard) return { errors, warnings };
 
-if (legendaryCards.length !== 1) {
-errors.push(
-`Commander deck must contain exactly one legendary creature, found ${legendaryCards.length}.`
-);
-}
+  if (
+    !commanderCard.typeLine.includes("Legendary") ||
+    !commanderCard.typeLine.includes("Creature")
+  ) {
+    errors.push("Commander must be a legendary creature.");
+  }
 
-return { errors, warnings };
+  return { errors, warnings };
 };
