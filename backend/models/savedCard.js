@@ -28,6 +28,13 @@ const savedCardSchema = new Schema({
     type: String,
     default: "",
   },
+  colors: {
+    type: [String]
+  },
+  colorIdentity: {
+    type: [String],
+    default: []
+  },
   setId: {
     type: String,
     required: false,

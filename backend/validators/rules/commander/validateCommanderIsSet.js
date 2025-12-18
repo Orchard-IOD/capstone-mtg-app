@@ -1,16 +1,18 @@
 // validators/rules/commander/validateCommanderIsSet.js
 
-module.exports = (collection, options = {}) => {
+module.exports = (collection) => {
   const errors = [];
   const warnings = [];
 
-  // Skip commander-specific validation if flagged
-  // if (options.skipCommanderValidation) return { errors, warnings };
+  // Only applies to Commander collections
+  if (collection.type !== "Commander") {
+    return { errors, warnings };
+  }
 
-  // Check if a commander has been set
-  // if (!collection.commander) {
-  //   errors.push("Commander must be set before validation.");
-  // }
+  // Commander must be set before validation
+  if (!collection.commander) {
+    errors.push("Commander must be set before validation.");
+  }
 
   return { errors, warnings };
 };

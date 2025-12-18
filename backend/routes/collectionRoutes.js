@@ -42,7 +42,7 @@ router.delete(
 router.patch(
   "/:collectionId/commander/:cardId",
   Controllers.collectionController.setCommander
-)
+);
 
 // ===== collection based routes =====
 

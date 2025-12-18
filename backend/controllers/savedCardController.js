@@ -95,6 +95,8 @@ exports.saveCard = async (req, res) => {
       manaCost: card.mana_cost,
       cmc: card.cmc,
       typeLine: card.type_line,
+      colors: card.colors || [],
+      colorIdentity: card.color_identity || [],
       setId: card.set_id,
       set: card.set,
       setName: card.set_name,

@@ -432,30 +432,566 @@ validators/
 
 =================================================
 =================================================
-🔹VALIDATION TESTING🔹
+🔹🔹🔹🔹🔹COLLECTION VALIDATION 🔹🔹🔹🔹🔹🔹
 =================================================
-TEST add non standard card to standard collection
+🔹Validation Strategy🔹          - important 
+=================================================
+Two classes of validation results:
 
-ROUTE POST {{BASE_URL}}/api/collections/69407d040591e6b9ef560c20/add-card
+- HARD ERRORS (BLOCK SAVE)
+  - Errors block persistence to database.
 
-BODY
+- WARNINGS (ALLOW SAVE)
+  - Warnings annotate state.
+
+=================================================
+🔹HARD ERRORS🔹
+=================================================
+Occur when the collection is illegal.
+
+If any errors exist:
+- collection must NOT save
+- quantity update must rollback
+- add-card must fail
+- frontend must block progression
+
+Examples
+- Card not legal in format
+- Exceeds max copies
+- Deck size invalid
+- Banned card
+- Commander rules violated
+
+=================================================
+🔹WARNINGS🔹
+=================================================
+
+Occur when collection is legal 
+- suboptimal or incomplete
+
+If only warnings exists:
+- collection saves
+- user is informed
+- frontend to highlight issues
+
+Examples
+- Deck below minimum size
+- Sideboard incomplete
+- Commander deck not at recommended size
+- Limited pool smaller than typical
+
+=================================================
+=================================================
+🔹🔹CARD QUANTITY & COLLECTION VALIDATION🔹🔹🔹
+=================================================
+🔹ROUTE  PATCH  /api/collections
+    /:collectionId/cards/:cardId/quantity
+
+🔹ROUTE NOTES
+- primary stress test for your validators
+- updates only quantity
+- never adds cards
+- never bypasses validation
+- enforces ownership
+- validates before saving
+
+| Case                               | Result    |
+| ---------------------------------- | --------- |
+| Quantity causes max-copy violation | hard stop |
+| Quantity causes deck size overflow | hard stop |
+| Quantity causes under-min size     | warning   |
+| Quantity valid                     | save      |
+
+
+=================================================
+=================================================
+🔹🔹🔹HOW COLLECTION VALIDATION WORKS🔹🔹🔹🔹
+=================================================
+- validators/index.js
+- validators/collectionValidator.js
+- validators/rules ...
+
+index
+-------------------------------------------------
+- A plugin loader for validation rules
+
+collectionValidator 
+-------------------------------------------------
+- the orchestrator
+
+It does NOT:
+- know HTTP
+- touch MongoDB
+- mutate collections
+- decide ownership
+
+It ONLY does:
+- selects which rule groups apply
+- runs rule functions
+- aggregates errors and warnings
+- returns a deterministic result
+
+Validators decide whether saving is allowed.
+
+Controllers decide whether to save.
+
+will:
+- detect collection.type
+- load shared validators
+- load type-specific validators
+- return { errors: [], warnings: [] }
+
+- The saved collection is always legal
+- No illegal state ever persists
+- Frontend cannot “cheat”
+
+=================================================
+TESTS
+- STANDARD DECK TESTS
+- COMMANDER DECK TESTS
+
+=================================================
+=================================================
+🔹🔹🔹🔹STANDARD COLLECTION VALIDATION🔹🔹🔹🔹
+=================================================
+TEST 1 — Create an empty Standard collection
+=================================================
+🔹ROUTE POST /
+
+🔹BODY
 {
-    "cardId": "693fc2f1605d29e0dd67df9b" - Llanowar Elves
+  "name": "Standard Test Deck",
+  "type": "Standard"
 }
 
-PAYLOAD - doesn't save card to collection - working ✓
+🔹PAYLOAD - 201 Created
+{
+    "collection": {
+        "name": "Standard Test Deck",
+        "type": "Standard",
+        "userId": "6940c7508223c5911f71762f",
+        "cards": [],
+        "subCollections": [],
+        "_id": "6941f0bc1dbf9a8bff0ad28e",
+        "createdAt": "2025-12-16T23:52:28.929Z",
+        "__v": 0
+    }
+}
+
+=================================================
+TEST 2 — Add a Standard-legal card
+=================================================
+ROUTE POST
+/{{STD_COLLECTION_ID}}/add-card/{{LEGAL_CARD_ID}}
+
+BODY - no body
+
+PAYLOAD
+{
+    "message": "Card added successfully",
+    "collection": {
+        "_id": "6941f0bc1dbf9a8bff0ad28e",
+        "name": "Standard Test Deck",
+        "type": "Standard",
+        "userId": "6940c7508223c5911f71762f",
+        "cards": [
+            {
+                "card": {
+                    ...
+                    "_id": "6940cbb88223c5911f717642",
+                    "userId": "6940c7508223c5911f71762f",
+                    "scryfallId": "bc5ee537-52e1-474a-9326-dfacc2a758ab",
+                    "name": "Honored Dreyleader",
+                    ...
+                },
+                "quantity": 1,
+                "_id": "6941f32a1dbf9a8bff0ad294"
+            }
+        ],
+        "subCollections": [],
+        ...
+    },
+    "warnings": [
+        "Standard decks must contain at least 60 cards."
+    ]
+}
+
+=================================================
+TEST 3 — Validate clean Standard deck
+=================================================
+ROUTE  POST  /{{collectionId}}/validate
+
+BODY - no body
+
+PAYLOAD
+{
+    "errors": [],
+    "warnings": [
+        "Standard decks must contain at least 60 cards."
+    ]
+}
+
+=================================================
+TEST 4 — Add card from NON-Standard set - error
+=================================================
+ROUTE POST
+/{{STD_COLLECTION_ID}}/add-card/{{STD_NON_LEGAL_CARD_ID}}
+
+BODY - no body
+
+PAYLOAD   400 Bad Request - card not saved
 {
     "message": "Collection validation failed",
     "errors": [
-        "\"Llanowar Elves\" is not from a Standard legal set."
+        "\"Black Lotus\" is not from a Standard legal set."
     ],
     "warnings": [
         "Standard decks must contain at least 60 cards."
     ]
 }
--------------------------------------------------
+
+=================================================
+TEST 5 — Add an existing card again
+=================================================
+ROUTE POST
+/{{STD_COLLECTION_ID}}/add-card/{{LEGAL_CARD_ID}}
+
+BODY - no body
+
+PAYLOAD    400 Bad Request - does not save quantity = 1
+{
+    "errors": [
+        "Card already exists in collection. Use PATCH /quantity to adjust."
+    ]
+}
+
+=================================================
+TEST 6 — Increase quantity of existing card 
+=================================================
+ROUTE PATCH 
+/{{collectionId}}/update-card/{{addedCardId}}/quantity
+
+BODY
+{
+  "quantity": 3
+}
+
+PAYLOAD
+{
+    "message": "Quantity updated",
+    "card": {
+        "id": "6940cbb88223c5911f717642",
+        "name": "Honored Dreyleader",
+        "quantity": 4
+    },
+    "warnings": [
+        "Standard decks must contain at least 60 cards."
+    ],
+    "collection": {
+        "_id": "6941f0bc1dbf9a8bff0ad28e",
+        "name": "Standard Test Deck",
+        "type": "Standard",
+        "userId": "6940c7508223c5911f71762f",
+        "cards": [
+            {
+                "card": {
+                   ... },
+                "quantity": 4,
+                "_id": "6941f32a1dbf9a8bff0ad294"
+            }
+        ],
+        "subCollections": [],
+       ...
+    }
+}
+
+=================================================
+TEST 7 — Exceed quantity of existing card 
+=================================================
+ROUTE PATCH 
+/{{collectionId}}/update-card/{{addedCardId}}/quantity
+
+BODY
+{
+  "quantity": 10
+}
+
+PAYLOAD
+{
+    "message": "Quantity updated",
+    "card": {
+        "id": "6940cbb88223c5911f717642",
+        "name": "Honored Dreyleader",
+        "quantity": 4
+    },
+    "warnings": [
+        {
+            "card": "Honored Dreyleader",
+            "quantity": 14,
+            "max": 4,
+            "message": "Quantity exceeds max allowed for Standard"
+        },
+        "Standard decks must contain at least 60 cards.",
+        {
+            "code": "MAX_COPIES_EXCEEDED",
+            "cardId": ... ,
+            "allowed": 4,
+            "actual": 14,
+            "collectionType": "Standard",
+            "message": "Quantity exceeds max allowed for Standard. Trimmed to 4."
+        }]
+}
+
+=================================================
+TEST 8 — Remove card from collection 
+=================================================
+ROUTE   DELETE
+/{{STD_COLLECTION_ID}}/remove-card/{{LEGAL_CARD_ID}}
+
+PAYLOAD
+{
+    "message": "Card removed",
+    "collection": {
+        "_id": "6941f0bc1dbf9a8bff0ad28e",
+        "name": "Standard Test Deck",
+        "type": "Standard",
+        "userId": "6940c7508223c5911f71762f",
+        "cards": [],
+        "subCollections": [],
+        "createdAt": "2025-12-16T23:52:28.929Z",
+        "__v": 2
+    },
+    "warnings": [
+        "Standard decks must contain at least 60 cards."
+    ]
+}
+
+=================================================
+=================================================
+🔹🔹🔹 COMMANDER COLLECTION VALIDATION🔹🔹🔹🔹
+=================================================
+TEST 1 — Create an empty Commander collection
+=================================================
+🔹ROUTE POST /
+
+🔹BODY
+{
+  "name": "Commander Test Deck",
+  "type": "Commander"
+}
+
+🔹PAYLOAD - 201 Created
+{
+    "collection": {
+        "name": "Commander Test Deck",
+        "type": "Commander",
+        "userId": "6940c7508223c5911f71762f",
+        "cards": [],
+        "commander": null,
+        "subCollections": [],
+        "_id": "694235483460c8d32c5135f8",
+        "createdAt": "2025-12-17T04:44:56.623Z",
+        "__v": 0
+    }
+}
+
+=================================================
+TEST 2 — Add a Commander-legal card
+=================================================
+ROUTE POST
+/{{CMD_COLLECTION_ID}}/add-card/{{LEGAL_CARD_ID}}
+
+BODY - no body
+
+PAYLOAD - allowed to save a non legendary card 
+{
+    "message": "Card added successfully",
+    "card": {
+        "name": "Honored Dreyleader",
+        "quantity": 1
+    },
+    "collection": {
+        "_id": "694235483460c8d32c5135f8",
+        "name": "Commander Test Deck",
+        "type": "Commander",
+        "userId": "6940c7508223c5911f71762f",
+        "cards": [
+            {
+                "card": {
+                    ...
+                    "name": "Honored Dreyleader",
+                    "typeLine": "Creature — Squirrel Warrior", 
+                },
+                "quantity": 1,
+                "_id": "694237205d515858d5784b7a"
+            }
+        ],
+        "commander": null, <----------------------------------------
+        "subCollections": [],
+       ...
+    },
+    "warnings": []
+}
+=================================================
+TEST 3 — Add a commander to commander collection
+=================================================
+ROUTE POST
+/{{CMD_COLLECTION_ID}}/add-card/{{COMMANDER_CARD}}
+
+BODY - no body
+
+PAYLOAD
+{
+    "message": "Card added successfully",
+    "card": {
+        "name": "Kaalia of the Vast",
+        "quantity": 1
+    },
+    "collection": {
+        "_id": "69420230fd39ec07fa906236",
+        "name": "Commander Test Deck",
+        "type": "Commander",
+        "userId": "6940c7508223c5911f71762f",
+        "cards": [
+            { ... },
+            {
+                "card": {
+                    ...
+                    "name": "Kaalia of the Vast",
+                    "manaCost": "{1}{R}{W}{B}",
+                    "cmc": 4,
+                    "typeLine": "Legendary Creature — Human Cleric", <-----------------
+                    ...
+                },
+                "quantity": 1,
+                "_id": "6942283ee31ec7839175c7f3"
+            }
+        ],
+        "subCollections": [],
+        ...
+    },
+    "warnings": []
+}
+
+=================================================
+TEST 4 — Add an existing card again
+=================================================
+ROUTE POST
+/{{CMD_COLLECTION_ID}}/add-card/{{LEGAL_CARD_ID}}
+
+BODY - no body
+
+PAYLOAD    400 Bad Request - does not save quantity still 1
+{
+    "errors": [
+        "Card already exists in collection. 
+        Use PATCH /quantity to adjust."
+    ]
+}
+
+=================================================
+TEST 5 — Set the commander using non leg crt crd
+=================================================
+ROUTE PATCH
+/{{CMD_COLLECTION_ID}}/commander/{{LEGAL_CARD_ID}}
+
+BODY - no body
+
+PAYLOAD    200 OK
+{
+    "message": "Commander must be a legendary creature"
+}
+
+=================================================
+TEST 6 — Set the commander using leg crt card
+=================================================
+ROUTE PATCH
+/{{CMD_COLLECTION_ID}}/commander/{{COMMANDER_CARD}}
+
+BODY - no body
+
+PAYLOAD    200 OK
+{
+    "message": "Commander set successfully",
+    "commander": {
+        "id": "69420434fd39ec07fa906246",
+        "name": "Kaalia of the Vast",
+        "typeLine": "Legendary Creature — Human Cleric"
+    },
+    "collectionId": "694235483460c8d32c5135f8"
+}
+
+=================================================
+TEST 7 — Validate collection
+=================================================
+ROUTE POST
+/{{CMD_COLLECTION_ID}}/validate
+
+BODY - no body
+
+PAYLOAD   200 OK
+{
+    "message": "Collection is valid",
+    "warnings": []
+}
 
 
+=================================================
+TEST 8 — Increase quantity of existing card 
+=================================================
+ROUTE PATCH 
+/{{CMD_COLLECTION_ID}}/update-card/{{LEGAL_CARD_ID}}/quantity
 
+BODY
+{
+  "quantity": 3
+}
 
+PAYLOAD   400 BAD REQUEST   doesn't add to quantity stays at 
+{
+    "message": "Collection validation failed",
+    "errors": [
+        "\"Honored Dreyleader\" violates Commander singleton rule (found 3)."
+    ]
+}
+
+=================================================
+TEST 9 — Remove card from collection 
+=================================================
+ROUTE   DELETE
+/{{STD_COLLECTION_ID}}/remove-card/{{LEGAL_CARD_ID}}
+
+PAYLOAD  200 OK 
+{
+    "message": "Card removed",
+    "collection": {
+        "_id": "694235483460c8d32c5135f8",
+        "name": "Commander Test Deck",
+        "type": "Commander",
+        "userId": "6940c7508223c5911f71762f",
+        "cards": [
+            {
+                "card": {...},
+                "quantity": 1,
+                "_id": "694237d25d515858d5784b81"
+            }
+        ],
+        "commander": "69420434fd39ec07fa906246",
+        "subCollections": [],
+        ...
+    },
+    "warnings": []
+
+}
+=================================================
+TEST 10 — Unset commander card 
+=================================================
+ROUTE   PATCH
+{{BASE_URL}}/api/collections/{{CMD_COLLECTION_ID}}/unset-commander
+
+PAYLOAD  200 OK 
+{
+    "message": "Commander unset successfully",
+    "collectionId": "694235483460c8d32c5135f8"
+}
 

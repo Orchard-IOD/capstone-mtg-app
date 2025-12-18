@@ -42,70 +42,48 @@ exports.createCollection = async (req, res) => {
 
 exports.addCardToCollection = async (req, res) => {
   try {
-    const userId = req.user.id; // from JWT
+    const userId = req.user.id;
     const { collectionId, cardId } = req.params;
 
-    // Validate required params
     if (!collectionId || !cardId) {
-      return res.status(400).json({
-        message: "collectionId and cardId required",
-      });
+      return res.status(400).json({ message: "collectionId and cardId required" });
     }
 
-    // Fetch the SavedCard
     const savedCard = await Models.SavedCard.findById(cardId);
     if (!savedCard) {
       return res.status(404).json({ message: "SavedCard not found" });
     }
 
-    // Fetch the collection and enforce ownership
-    const collection = await Models.Collection.findOne({
-      _id: collectionId,
-      userId,
-    });
+    const collection = await Models.Collection.findOne({ _id: collectionId, userId })
+      .populate("cards.card"); // Populate here
+
     if (!collection) {
       return res.status(404).json({ message: "Collection not found" });
     }
 
-    // Check if the card already exists in the collection
     const existingCard = collection.cards.find(
-      (entry) => entry.card.toString() === savedCard._id.toString()
+      (entry) => entry.card._id.toString() === savedCard._id.toString()
     );
 
     if (existingCard) {
-      // Do not increment quantity 
       return res.status(400).json({
-        errors: [
-          "Card already exists in collection. Use PATCH /quantity to adjust.",
-        ],
+        errors: ["Card already exists in collection. Use PATCH /quantity to adjust."]
       });
     }
 
-    // Add new card with default quantity = 1
     collection.cards.push({ card: savedCard._id, quantity: 1 });
 
-    // Populate collection before validation before saving
-    const populatedCollection = await collection.populate("cards.card");
-
-    // skip commander-specific rules during add-card
-    const { errors, warnings } = validateCollection(populatedCollection, {
-      skipCommanderValidation: true,
-    });
-
-    if (errors.length) {
-      // Reject if validation fails; do NOT save
-      return res.status(400).json({
-        message: "Collection validation failed",
-        errors,
-        warnings,
-      });
+    // Only validate non-Commander decks on add-card
+    if (collection.type !== "Commander") {
+      const { errors, warnings } = await validateCollection(collection);
+      if (errors.length) {
+        return res.status(400).json({ message: "Collection validation failed", errors, warnings });
+      }
     }
 
-    // Save collection only if valid
     await collection.save();
 
-    // Respond with card name + quantity + collection info
-    const addedCard = populatedCollection.cards.find(
+    const addedCard = collection.cards.find(
       (entry) => entry.card._id.toString() === savedCard._id.toString()
     );
 
@@ -113,10 +91,9 @@ exports.addCardToCollection = async (req, res) => {
       message: "Card added successfully",
       card: {
         name: addedCard.card.name,
-        quantity: addedCard.quantity,
+        quantity: addedCard.quantity
       },
-      collection: populatedCollection,
-      warnings,
+      collection
     });
   } catch (error) {
     console.error("Add card error:", error);
@@ -209,41 +186,80 @@ exports.getCollectionById = async (req, res) => {
 
 exports.validateCollection = async (req, res) => {
   try {
-    const userId = req.user.id; // ✅ from JWT
-    const { id } = req.params; // collectionId
-
-    const collection = await Models.Collection.findOne({
-      _id: id,
-      userId,
-    }).populate("cards.card");
+    const collection = await Models.Collection.findById(req.params.id)
+      .populate("cards.card");
 
     if (!collection) {
-      return res.status(404).json({ error: "Collection not found" });
+      return res.status(404).json({ message: "Collection not found" });
     }
 
-    const { errors, warnings } = validateCollection(collection, {
-      requireCommander: collection.type === "Commander",
-    });
+    const errors = [];
+    const warnings = [];
+
+    if (collection.type.toLowerCase() === "commander") {
+      // Commander must be set
+      if (!collection.commander) {
+        errors.push("Commander must be set before validation.");
+      }
+
+      // Find commander card
+      const commanderEntry = collection.cards.find(
+        (c) => c?.card?._id?.toString() === collection.commander?.toString()
+      );
+      const commanderCard = commanderEntry?.card;
+
+      if (!commanderCard && collection.commander) {
+        errors.push("Commander card not found in collection.");
+      }
+
+      // 🔑 COLOR IDENTITY VALIDATION (THIS IS THE FIX)
+      if (commanderCard) {
+        const commanderColors = new Set(commanderCard.color_identity || []);
+
+        for (const entry of collection.cards) {
+          const cardColors = entry.card?.color_identity || [];
+
+          for (const color of cardColors) {
+            if (!commanderColors.has(color)) {
+              errors.push(
+                `"${entry.card.name}" is outside the commander's color identity.`
+              );
+              break;
+            }
+          }
+        }
+      }
+
+    }
+
+    // Run shared + format rules (including validateCommanderColors if still present)
+    const { errors: ruleErrors, warnings: ruleWarnings } =
+      await validateCollection(collection);
+
+    errors.push(...ruleErrors);
+    warnings.push(...ruleWarnings);
 
     if (errors.length) {
-    return res.status(400).json({
-      message: "Collection validation failed",
-      errors,
+      return res.status(400).json({
+        message: "Collection validation failed",
+        errors,
+        warnings
+      });
+    }
+
+    return res.json({
+      message: "Collection is valid",
       warnings
     });
-  }
-
-  res.json({
-    message: "Collection is valid",
-    warnings
-  });
   } catch (error) {
-    res.status(500).json({
+    console.error("Validation error:", error);
+    return res.status(500).json({
       message: "Error validating collection",
-      error,
+      error
     });
   }
 };
+
 
 exports.deleteCollection = async (req, res) => {
   try {

@@ -1,23 +1,32 @@
-module.exports = (collection, options = {}) => {
+module.exports = (collection) => {
   const errors = [];
   const warnings = [];
 
-  if (options.skipCommanderValidation) return { errors, warnings };
+  console.log("🔍 validateCommanderColors running");
 
-  const commander = collection.commander
-    ? (collection.cards || []).find(
-        (c) => c?.card?._id?.toString() === collection.commander.toString()
-      )?.card
-    : null;
+  if (collection.type !== "Commander") return { errors, warnings };
+  if (!collection.commander) return { errors, warnings };
 
-  if (!commander) return { errors, warnings };
+  const commanderCard = collection.cards.find(
+    (entry) => entry.card._id.toString() === collection.commander.toString()
+  )?.card;
 
-  const commanderColors = new Set(commander.colors || []);
+  console.log("🧙 Commander:", commanderCard?.name);
+  console.log("🎨 Commander colors:", commanderCard?.colors);
+
+  if (!commanderCard) return { errors, warnings };
+
+  const commanderColors = new Set(commanderCard.colors || []);
 
   for (const entry of collection.cards || []) {
+    console.log(
+      `🃏 ${entry.card.name} colors:`,
+      entry.card.colors
+    );
+
     const cardColors = entry.card?.colors || [];
-    for (const c of cardColors) {
-      if (!commanderColors.has(c)) {
+    for (const color of cardColors) {
+      if (!commanderColors.has(color)) {
         errors.push(`"${entry.card.name}" is outside the commander's color identity.`);
         break;
       }

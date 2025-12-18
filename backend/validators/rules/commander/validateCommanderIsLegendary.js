@@ -1,21 +1,17 @@
-module.exports = (collection, options = {}) => {
+module.exports = (collection) => {
   const errors = [];
   const warnings = [];
 
-  if (options.skipCommanderValidation) return { errors, warnings };
-
+  if (collection.type !== "Commander") return { errors, warnings };
   if (!collection.commander) return { errors, warnings };
 
   const commanderCard = collection.cards.find(
-    (c) => c?.card?._id?.toString() === collection.commander.toString()
+    (entry) => entry.card._id.toString() === collection.commander.toString()
   )?.card;
 
   if (!commanderCard) return { errors, warnings };
 
-  if (
-    !commanderCard.typeLine.includes("Legendary") ||
-    !commanderCard.typeLine.includes("Creature")
-  ) {
+  if (!commanderCard.typeLine.includes("Legendary") || !commanderCard.typeLine.includes("Creature")) {
     errors.push("Commander must be a legendary creature.");
   }
 
