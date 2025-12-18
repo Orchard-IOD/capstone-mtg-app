@@ -8,9 +8,9 @@ module.exports = (collection) => {
       continue;
     }
 
-    if (!entry.card.name || entry.card.name.trim() === "") {
-      errors.push("A card has no name — card data is corrupted.");
-    }
+    // if (!entry.card.name || entry.card.name.trim() === "") {
+    //   errors.push("A card has no name — card data is corrupted.");
+    // }
   }
 
   return { errors, warnings };

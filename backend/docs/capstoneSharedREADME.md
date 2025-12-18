@@ -1,5 +1,4 @@
 =================================================
-=================================================
 🔹🔹🔹🔹🔹 BACKEND POSTMAN TESTS  🔹🔹🔹🔹🔹
 =================================================
 BASE ROUTE: http://localhost:8080
@@ -9,35 +8,39 @@ BASE ROUTE: http://localhost:8080
 =================================================
 🔹🔹🔹 AUTH - register and login user  🔹🔹🔹🔹
 =================================================
-ROUTE /api/auth
+🔹ROUTE http://localhost:8080/api/auth
 =================================================
-🔹REGISTER USER🔹               - working ✓
+🔹🔹🔹REGISTER USER🔹🔹🔹       - working ✓
 =================================================
 🔹ROUTE POST /register 
 
 🔹BODY
     {
-    "userName": "orchard",
-    "email": "orchard@example.com",
-    "password": "hpw123"
+      "userName": "orchard",
+      "email": "orchard@example.com",
+      "password": "hpw123"
     }
+
+🔹SCRIPT - use Postman to save ENV variables
+    const res = pm.response.json();
+    pm.environment.set("USER_ID", res.user._id);
 
 🔹PAYLOAD 
 {
     "user": {
         "userName": "orchard",
         "email": "orchard@example.com",
-        "password": "$2b$10$shLw10nc8Gasjh6V7EzQn.yGiulU/Tk.LuoP8cv5usZY/U3FWWJ9G",
+        "password": "$2b$10$CUrNxwAjmHR/Rqd7TYMnj.a0xrcazOn19kf4ReMSImEQP104RD2nq",
         "savedCards": [],
         "collections": [],
-        "_id": "6940c7508223c5911f71762f",
-        "createdAt": "2025-12-16T02:43:28.574Z",
-        "updatedAt": "2025-12-16T02:43:28.574Z",
+        "_id": "6943a04e0fb0290b6792959a",
+        "createdAt": "2025-12-18T06:33:50.323Z",
+        "updatedAt": "2025-12-18T06:33:50.323Z",
         "__v": 0
     }
 }
+-------------------------------------------------
 
-=================================================
 🔹LOGIN USER🔹- working ✓
 =================================================
 🔹ROUTE POST /login 
@@ -66,15 +69,20 @@ between a client and a server as a JSON object
         "email": "orchard@example.com"
     }
 }
+=================================================
+
 
 =================================================
 =================================================
 🔹🔹🔹🔹🔹🔹🔹 CARDS API 🔹🔹🔹🔹🔹🔹🔹🔹
 =================================================
-ROUTE /api/cards
+🔹BASE ROUTE /api/cards
+=================================================
+
+=================================================
 =================================================
 🔹🔹🔹SEARCH CARD USING SCRYFALL API 🔹🔹🔹🔹
-
+=================================================
   - External - PUBLIC - routes (no token rqd)
   - uses Scryfall API to search
   - uses scryfallController 
@@ -93,6 +101,7 @@ ROUTE /api/cards
 🔹PAYLOAD - {...}
 
 =================================================
+=================================================
 🔹🔹🔹SEARCH CARD USING INTERNAL ROUTES 🔹🔹🔹 
 =================================================
 - Internal routes - search/save/retreive/show 
@@ -104,22 +113,69 @@ ROUTE /api/cards
 =================================================
 🔹SEARCH - working ✓
 - pre-req: a saved card
-
 🔹ROUTE GET /search?q=black+lotus  
-
 🔹PAYLOAD - [{...},{...}]
 -------------------------------------------------
 🔹SEARCH - working ✓
-
 🔹ROUTE GET /bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd 
     use SF card id as param 
-
 🔹PAYLOAD - { ...Black Lotus }
 
 =================================================
-🔹🔹🔹SAVE CARD🔹🔹🔹 - working ✓
+🔹🔹🔹CARDS TO SAVE 🔹🔹🔹 
 =================================================
-🔹ROUTE POST /api/cards/save 
+CARDS - SFid
+🔹Cards to test STANDARD validation
+LEGAL
+- Llanowar Elves: 6a0b230b-d391-4998-a3f7-7b158a0ec2cd L
+- Absolving Lammasu: bd6e71a1-713e-4eca-bd65-9f0638c16794 L
+- Honored Dreyleader: bc5ee537-52e1-474a-9326-dfacc2a758ab L
+- Seasoned Warrenguard: 90873995-876f-4e89-8bc7-41a74f4d931f L
+NOT LEGAL
+- Alabaster Dragon: 3a2fcc23-ac09-4ada-b194-424739c9c734 NL
+- Azure Drake: 6653bce7-b0fc-49e3-8f45-f0bfcade8870 NL
+- Kaalia: e71c8c39-3fbb-4a42-9cf6-b3224f5a56fc NL
+- Time Walk: 70901356-3266-4bd9-aacc-f06c27271de5 NL
+- Battle Cry Goblin: 9766a427-2bb3-4028-a502-d1194cdc93aa NL
+- Abandon Hope: 942cf220-472c-48f6-8f60-993939ea5ab8 NL
+- Deathgazer: 76502ffc-a26b-4207-a565-044898875f43 NL
+- Black Lotus: bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd NL
+
+
+🔹Cards to test MODERN validation
+LEGAL 
+- Deathgazer: 76502ffc-a26b-4207-a565-044898875f43 L
+- Llanowar Elves: 6a0b230b-d391-4998-a3f7-7b158a0ec2cd L
+- Azure Drake: 6653bce7-b0fc-49e3-8f45-f0bfcade8870 L
+- Absolving Lammasu: bd6e71a1-713e-4eca-bd65-9f0638c16794 L
+- Kaalia: e71c8c39-3fbb-4a42-9cf6-b3224f5a56fc L
+NOT LEGAL
+- Black Lotus: bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd NL
+- Alabaster Dragon: 3a2fcc23-ac09-4ada-b194-424739c9c734 NL
+- Time Walk: 70901356-3266-4bd9-aacc-f06c27271de5 NL
+- Battle Cry Goblin: 9766a427-2bb3-4028-a502-d1194cdc93aa NL
+- Abandon Hope: 942cf220-472c-48f6-8f60-993939ea5ab8 NL
+
+
+🔹Cards to test COMMANDER validation
+LEGAL
+- Kaalia: e71c8c39-3fbb-4a42-9cf6-b3224f5a56fc L
+- Battle Cry Goblin: 9766a427-2bb3-4028-a502-d1194cdc93aa L
+- Abandon Hope: 942cf220-472c-48f6-8f60-993939ea5ab8 L
+- Llanowar Elves: 6a0b230b-d391-4998-a3f7-7b158a0ec2cd L
+- Alabaster Dragon: 3a2fcc23-ac09-4ada-b194-424739c9c734 L
+- Azure Drake: 6653bce7-b0fc-49e3-8f45-f0bfcade8870 L
+- Absolving Lammasu: bd6e71a1-713e-4eca-bd65-9f0638c16794 L
+- Deathgazer: 76502ffc-a26b-4207-a565-044898875f43 L
+NOT LEGAL
+- Time Walk: 70901356-3266-4bd9-aacc-f06c27271de5 NL
+- Black Lotus: bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd NL
+    (actually Banned from Commander decks)
+
+=================================================
+🔹🔹🔹SAVE CARD🔹🔹🔹             - working ✓
+=================================================
+🔹ROUTE POST /save 
 
 🔹BODY
 - use scryfallId not mongodb _id
@@ -140,9 +196,22 @@ ROUTE /api/cards
         "createdAt": "2025-12-15T21:44:02.951Z",
         "__v": 0
 }
+
 =================================================
-TEST - duplicate save
-  no duplicate saved
+🔹🔹🔹SAVE CARD - DUPLICATE SAVE🔹🔹- working ✓
+=================================================
+🔹ROUTE POST /save 
+
+🔹BODY
+{
+  "scryfallId": "90873995-876f-4e89-8bc7-41a74f4d931f",
+}
+
+🔹PAYLOAD
+  {
+    "message": "Card already saved",
+    ...
+  }
 
 ================================================
 🔹🔹🔹DELETE SAVED CARD🔹🔹🔹 - working ✓
@@ -152,7 +221,6 @@ TEST - duplicate save
 
 🔹BODY
 {
-  "userId": {{userId}},
   "scryfallId": "9766a427-2bb3-4028-a502-d1194cdc93aa"
 }
 
@@ -160,7 +228,7 @@ TEST - duplicate save
 {"message":"Card deleted successfully","card":{ ... "scryfallId":"9766a427-2bb3-4028-a502-d1194cdc93aa","name":"Battle Cry Goblin", ...}}
 
 =================================================
-🔹🔹🔹GET ALL SAVED CARDs FOR A USER🔹🔹🔹 
+🔹🔹🔹GET ALL SAVED CARDS FOR A USER🔹🔹🔹 
 =================================================
 🔹ROUTE  GET /api/cards/saved        working ✓
 - user id token passed through headers JWT
@@ -168,233 +236,59 @@ TEST - duplicate save
 🔹PAYLOAD
 [{...card}, {...card}, ...]
 
+=================================================
+🔹🔹🔹GET SPECIFIC SAVED CARD FOR A USER🔹🔹🔹 
+=================================================
+🔹ROUTE  GET /:id       working ✓
+- user id token passed through headers JWT
+- pass mdb _id value for card
+
+🔹PAYLOAD
+{ ... }
+
 
 =================================================
 =================================================
-🔹🔹 COLLECTION - a place to collect cards 🔹🔹
+🔹🔹 COLLECTIONS - a place to collect cards 🔹🔹
 =================================================
-Colection types:
-  - Binder,
-  - Commander,
-  - DeckList,
-  - GeneralCollection,
+🔹BASE ROUTE /api/collections 
+🔹HEADER for all requests
+    - Authorization: Bearer {{TOKEN}}
+🔹COLLECTION TYPES
+=================================================
+
+=================================================
+🔹DECK FORMAT COLLECTION TYPES:
+----------------------------
+  - Commander,        <------------:::::
   - Limited,
   - Modern,
-  - SetCollection,
-  - Standard",
+  - Standard",        <------------:::::
   - Pauper: - {"error":"Failed to create collection"}
-Refer to collection validators below
-=================================================
-🔹ROUTE /api/collections
-=================================================
-🔹🔹🔹CREATE COLLECTION🔹🔹🔹 
-=================================================
-🔹CREATE EMPTY COLLECTION🔹       - working ✓
-=================================================
-🔹ROUTE POST /api/collections/create🔹 
-- use mongodb id for user 
-- initial collection creation without 
-    - cards
-    - validations
 
-🔹BODY
-- create collection for all types
-{
-  "userId": "{{userId}}",
-  "name": "First Standard Deck",
-  "type": "Standard"
-}
+🔹OTHER COLLECTION TYPES:
+----------------------
+  - Binder,
+  - DeckList,
+  - GeneralCollection,
+  - SetCollection,
+  
+=================================================
+🔹COLLECTION RULES
+=================================================
+- Each Collection has their own set of rules.
+- Some more complicated than othes.
+- Used a set COLLECTION VALIDATORS to use the
+     rules to validate each type of collection
 
-🔹PAYLOAD
-{
-    "collection": {
-        "name": "FIrst Standard Deck",
-        "type": "Standard",
-        "userId": "693e0c5af32668d2c6766582",
-        "cards": [],
-        "subCollections": [],
-        "_id": "693e2fa6d1c81df56e87fb2c",
-        "createdAt": "2025-12-14T02:52:58.472Z",
-        "__v": 0
-    }
-}
+- Refer to collection validators below
+=================================================
+
 
 =================================================
-🔹🔹CREATE COLLECTION WITH CARDS🔹🔹 - working ✓
 =================================================
-🔹ROUTE POST /api/collections/🔹
-
-🔹BODY
-- use mongoDB ids 
-{
-  "userId": "{{userId}}",
-  "name": "Standard Deck created wt cards",
-  "type": "Standard",
-  "cards": [
-    {
-      "card": "6940cbb88223c5911f717642",
-      "quantity": 2 <-------------------------
-    }
-  ]
-}
-
-🔹PAYLOAD
-{
-  "collection": {
-      "name": "Second Standard Deck",
-      "type": "Standard",
-      "userId": "6940c7508223c5911f71762f",
-      "cards": [
-          {
-              "card": "6940cbb88223c5911f717642",
-              "quantity": 1, <-------------------------
-              "_id": "6940cfd30372f8b3e8509238"
-          }
-      ],
-      "subCollections": [],
-      "_id": "6940cfd30372f8b3e8509237",
-      "createdAt": "2025-12-16T03:19:47.655Z",
-      "__v": 0
-  }
-}
-
-=================================================
-🔹ADD CARD TO COLLECTION🔹      - working ✓
-=================================================
-🔹ROUTE POST /api/collections/:collectionId/add-card
-
-🔹BODY
-- use mongoDB ids 
-- use collection mdb ids 
-{
-  "cardId": "6940cbb88223c5911f717642",
-  "quantity": 2  <-------------------------
-}
-
-🔹PAYLOAD
-{
-    "message": "Card added successfully",
-    "collection": {
-        "_id": "6940cd748223c5911f717650",
-        "name": "First Standard Deck",
-        "type": "Standard",
-        "userId": "6940c7508223c5911f71762f",
-        "cards": [
-            {
-                "card": {
-                    "purchaseUris": {...},
-                    "_id": "6940cbb88223c5911f717642",
-                    "userId": "6940c7508223c5911f71762f",
-                    "scryfallId": "bc5ee537-52e1-474a-9326-dfacc2a758ab",
-                    "name": "Honored Dreyleader",
-                    ...
-                },
-                "quantity": 1, <-------------------------
-                "_id": "6940d3100372f8b3e850923e"
-            }
-        ],
-        "subCollections": [],
-        ...
-      },
-    "warnings": [
-        "Standard decks must contain at least 60 cards."
-    ]
-}
-// there is a sub document _id per card/subColl
-
-=================================================
-🔹DELETE CARD FROM COLLECTION🔹   - working ✓
-=================================================
-DELETE /api/collections/:collId/remove-card/:cardId
-
-🔹PAYLOAD
-{
-    "message": "Card removed",
-    "collection": {
-        "_id": "69407d040591e6b9ef560c20",
-        "name": "Second Standard Deck",
-        "type": "Standard",
-        "userId": "693f8122fa856235661df5d8",
-        "cards": [],
-        "subCollections": [],
-        "createdAt": "2025-12-15T21:26:28.517Z",
-        "__v": 2
-    },
-    "warnings": [
-        "Standard decks must contain at least 60 cards."
-    ]
-}
-
-=================================================
-🔹GET ALL USER COLLECTIONS🔹      - working ✓
-=================================================
-🔹ROUTE GET /api/collections/user
-
-🔹PAYLOAD
-[{ ... }, { ... } ...]
-
-=================================================
-🔹GET ONE COLLECTION🔹            - working ✓
-=================================================
-🔹ROUTE GET /api/collections/:id
-
-🔹PAYLOAD
-{
-    "_id": "69407d040591e6b9ef560c20",
-    "name": "Second Standard Deck",
-    "type": "Standard",
-    "userId": "693f8122fa856235661df5d8",
-    "cards": [
-        {
-            "card": {
-                "purchaseUris": { ... },
-                "_id": "694081220591e6b9ef560c32",
-                "userId": "693f8122fa856235661df5d8",
-                "scryfallId": "90873995-876f-4e89-8bc7-41a74f4d931f",
-                "name": "Seasoned Warrenguard",
-                ...
-            },
-            "quantity": 1,
-            "_id": "694082610591e6b9ef560c39"
-        }
-    ],
-    "subCollections": [],
-    "createdAt": "2025-12-15T21:26:28.517Z",
-    "__v": 1
-}
-
-=================================================
-🔹DELETE A COLLECTION🔹          - working ✓
-=================================================
-🔹ROUTE DELETE /api/collections/:id
-
-🔹PAYLOAD
-{
-    "message": "Collection \"Third Standard Deck\" deleted",
-    "collectionId": "69407e870591e6b9ef560c2c"
-}
-
-=================================================
-🔹VALIDATE A COLLECTION🔹        - working ✓
-=================================================
-🔹ROUTE POST /api/collections/:id/validate
-
-PAYLOAD
-{
-    "errors": [
-        "\"Llanowar Elves\" is not from a Standard legal set."
-    ],
-    "warnings": [
-        "Standard decks must contain at least 60 cards."
-    ]
-}
-===================================================
-
-
-===================================================
-===================================================
 🔹COLLECTION VALIDATORS🔹
-===================================================
+=================================================
 validators/
   collectionValidator.js
   index.js
@@ -411,7 +305,7 @@ validators/
       validateCommanderBannedList.js
     standard/
       validateStandardDeckSize.js
-      validateStandardMaxCopies.js
+      validateStandardMaxCopies.js ---> 
       validateStandardLegalSet.js
       validateStandardBannedList.js
     modern/
@@ -429,6 +323,7 @@ validators/
       validateGeneralCollectionAnyCard.js
     binder/
       validateBinderAnyCard.js
+
 
 =================================================
 =================================================
@@ -449,10 +344,10 @@ Two classes of validation results:
 =================================================
 Occur when the collection is illegal.
 
-If any errors exist:
+If any errors exist, collection is illegal:
 - collection must NOT save
 - quantity update must rollback
-- add-card must fail
+- add-card rule must fail
 - frontend must block progression
 
 Examples
@@ -471,7 +366,7 @@ Occur when collection is legal
 
 If only warnings exists:
 - collection saves
-- user is informed
+- user is informed of the warning
 - frontend to highlight issues
 
 Examples
@@ -488,7 +383,7 @@ Examples
     /:collectionId/cards/:cardId/quantity
 
 🔹ROUTE NOTES
-- primary stress test for your validators
+- primary stress test for the validators
 - updates only quantity
 - never adds cards
 - never bypasses validation
@@ -511,11 +406,11 @@ Examples
 - validators/collectionValidator.js
 - validators/rules ...
 
-index
+index.js
 -------------------------------------------------
 - A plugin loader for validation rules
 
-collectionValidator 
+collectionValidator.js
 -------------------------------------------------
 - the orchestrator
 
@@ -546,17 +441,30 @@ will:
 - Frontend cannot “cheat”
 
 =================================================
+
+
+=================================================
+=================================================
 TESTS
+=================================================
 - STANDARD DECK TESTS
 - COMMANDER DECK TESTS
+=================================================
+
 
 =================================================
 =================================================
 🔹🔹🔹🔹STANDARD COLLECTION VALIDATION🔹🔹🔹🔹
 =================================================
-TEST 1 — Create an empty Standard collection
+🔹BASE_URL {{BASE_URL}}
 =================================================
-🔹ROUTE POST /
+🔹TEST 1 — Create an empty Standard collection
+                                    - working ✓
+=================================================
+🔹ROUTE POST 
+    - http://localhost/api/collections   or
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}        
+                                    
 
 🔹BODY
 {
@@ -579,67 +487,64 @@ TEST 1 — Create an empty Standard collection
 }
 
 =================================================
-TEST 2 — Add a Standard-legal card
+🔹TEST 2 — Add a Standard-legal card  - working ✓
+- save 3 cards (to save, to delete)
 =================================================
-ROUTE POST
-/{{STD_COLLECTION_ID}}/add-card/{{LEGAL_CARD_ID}}
+🔹ROUTE POST
+    - http://localhost/api/collections/:collectionId/add-card/:cardId   or
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}{{STD_COLLECTION_ID}}add-card/{{LEGAL_CARD_ID}}
 
-BODY - no body
+🔹BODY - no body
 
-PAYLOAD
+🔹PAYLOAD
 {
     "message": "Card added successfully",
+    "card": {
+        "name": "Honored Dreyleader",
+        "quantity": 1
+    },
     "collection": {
-        "_id": "6941f0bc1dbf9a8bff0ad28e",
+        "_id": "69448d5caa2ff9a14142e7da",
         "name": "Standard Test Deck",
         "type": "Standard",
-        "userId": "6940c7508223c5911f71762f",
+        "userId": "69447337aa2ff9a14142e792",
         "cards": [
-            {
-                "card": {
-                    ...
-                    "_id": "6940cbb88223c5911f717642",
-                    "userId": "6940c7508223c5911f71762f",
-                    "scryfallId": "bc5ee537-52e1-474a-9326-dfacc2a758ab",
-                    "name": "Honored Dreyleader",
-                    ...
-                },
+            {...},
                 "quantity": 1,
-                "_id": "6941f32a1dbf9a8bff0ad294"
-            }
+                "_id": "69448f69aa2ff9a14142e7e2"
         ],
+        "commander": null,
         "subCollections": [],
         ...
-    },
-    "warnings": [
-        "Standard decks must contain at least 60 cards."
-    ]
+    }
 }
 
 =================================================
-TEST 3 — Validate clean Standard deck
+🔹TEST 3 — Add an existing card again   - working ✓
 =================================================
-ROUTE  POST  /{{collectionId}}/validate
+🔹ROUTE POST - as above
 
-BODY - no body
+🔹BODY - no body
 
-PAYLOAD
+🔹PAYLOAD    400 Bad Request - does not save quantity = 1
 {
-    "errors": [],
-    "warnings": [
-        "Standard decks must contain at least 60 cards."
+    "errors": [
+        "Card already exists in collection.
+         Cards qty updated from frontend
+         Use PATCH /quantity to adjust."
     ]
 }
 
 =================================================
-TEST 4 — Add card from NON-Standard set - error
+🔹TEST 4 — Add card from NON-Standard set - error
 =================================================
-ROUTE POST
-/{{STD_COLLECTION_ID}}/add-card/{{STD_NON_LEGAL_CARD_ID}}
+🔹ROUTE POST                           - working ✓
+    - http://localhost/api/collections/:collectionId/add-card/:cardId   or
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}{{STD_COLLECTION_ID}}add-card/{{NON_LEGAL_CARD_ID}}
 
-BODY - no body
+🔹BODY - no body
 
-PAYLOAD   400 Bad Request - card not saved
+🔹PAYLOAD   400 Bad Request - card not saved
 {
     "message": "Collection validation failed",
     "errors": [
@@ -651,38 +556,27 @@ PAYLOAD   400 Bad Request - card not saved
 }
 
 =================================================
-TEST 5 — Add an existing card again
+🔹TEST 5 — Increase quantity of existing card 
+- this will be a front end route      - working ✓
+- havn't dev'd decrease quantity yet
 =================================================
-ROUTE POST
-/{{STD_COLLECTION_ID}}/add-card/{{LEGAL_CARD_ID}}
+🔹ROUTE PATCH                          
+    - http://localhost/api/collections/:collectionId/update-card/:cardId/quantity   or
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}{{STD_COLLECTION_ID}}update-card/{{LEGAL_CARD_ID}}/quantity
 
-BODY - no body
 
-PAYLOAD    400 Bad Request - does not save quantity = 1
+🔹BODY
 {
-    "errors": [
-        "Card already exists in collection. Use PATCH /quantity to adjust."
-    ]
+  "quantity": 2
 }
 
-=================================================
-TEST 6 — Increase quantity of existing card 
-=================================================
-ROUTE PATCH 
-/{{collectionId}}/update-card/{{addedCardId}}/quantity
-
-BODY
-{
-  "quantity": 3
-}
-
-PAYLOAD
+🔹PAYLOAD
 {
     "message": "Quantity updated",
     "card": {
         "id": "6940cbb88223c5911f717642",
         "name": "Honored Dreyleader",
-        "quantity": 4
+        "quantity": 2
     },
     "warnings": [
         "Standard decks must contain at least 60 cards."
@@ -696,7 +590,7 @@ PAYLOAD
             {
                 "card": {
                    ... },
-                "quantity": 4,
+                "quantity": 2,
                 "_id": "6941f32a1dbf9a8bff0ad294"
             }
         ],
@@ -706,49 +600,40 @@ PAYLOAD
 }
 
 =================================================
-TEST 7 — Exceed quantity of existing card 
+🔹TEST 6 — Exceed quantity of existing card 
 =================================================
-ROUTE PATCH 
-/{{collectionId}}/update-card/{{addedCardId}}/quantity
+🔹ROUTE PATCH   as above                      - working ✓
 
-BODY
+🔹BODY
 {
   "quantity": 10
 }
 
-PAYLOAD
+🔹PAYLOAD
 {
-    "message": "Quantity updated",
-    "card": {
-        "id": "6940cbb88223c5911f717642",
-        "name": "Honored Dreyleader",
-        "quantity": 4
-    },
+    "message": "Collection validation failed",
+    "errors": [
+        "\"Honored Dreyleader\" exceeds the maximum of 4 copies allowed in Standard."
+    ],
     "warnings": [
         {
             "card": "Honored Dreyleader",
-            "quantity": 14,
+            "quantity": 10,
             "max": 4,
             "message": "Quantity exceeds max allowed for Standard"
         },
-        "Standard decks must contain at least 60 cards.",
-        {
-            "code": "MAX_COPIES_EXCEEDED",
-            "cardId": ... ,
-            "allowed": 4,
-            "actual": 14,
-            "collectionType": "Standard",
-            "message": "Quantity exceeds max allowed for Standard. Trimmed to 4."
-        }]
+        "Standard decks must contain at least 60 cards."
+    ]
 }
 
 =================================================
-TEST 8 — Remove card from collection 
+🔹TEST 7 — Remove card from collection  - working ✓
 =================================================
-ROUTE   DELETE
-/{{STD_COLLECTION_ID}}/remove-card/{{LEGAL_CARD_ID}}
+🔹ROUTE   DELETE
+    - http://localhost/api/collections/:collectionId/remove-card/:cardId   or
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}{{STD_COLLECTION_ID}}remove-card/{{CARD_TO_DELETE}}
 
-PAYLOAD
+🔹PAYLOAD
 {
     "message": "Card removed",
     "collection": {
@@ -767,12 +652,33 @@ PAYLOAD
 }
 
 =================================================
+🔹TEST 8 — Validate Standard deck   - working ✓
+=================================================
+🔹ROUTE  POST  
+    - http://localhost/api/collections/:collectionId/validate
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}{{STD_COLLECTION_ID}}validate
+
+🔹BODY - no body
+
+🔹PAYLOAD
+{
+    "message": "Collection is valid",
+    "warnings": [
+        "Standard decks must contain at least 60 cards."
+    ]
+}
+
+
+
+=================================================
 =================================================
 🔹🔹🔹 COMMANDER COLLECTION VALIDATION🔹🔹🔹🔹
 =================================================
 TEST 1 — Create an empty Commander collection
 =================================================
-🔹ROUTE POST /
+🔹ROUTE POST                       - working ✓
+    - http://localhost/api/collections   or
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}    
 
 🔹BODY
 {
@@ -785,183 +691,150 @@ TEST 1 — Create an empty Commander collection
     "collection": {
         "name": "Commander Test Deck",
         "type": "Commander",
-        "userId": "6940c7508223c5911f71762f",
+        "userId": "694314b6a1e63d6b9efc2cce",
         "cards": [],
         "commander": null,
         "subCollections": [],
-        "_id": "694235483460c8d32c5135f8",
-        "createdAt": "2025-12-17T04:44:56.623Z",
+        "_id": "694369b53d1c90e74a59e4c1",
+        "createdAt": "2025-12-18T02:40:53.385Z",
         "__v": 0
     }
 }
 
 =================================================
-TEST 2 — Add a Commander-legal card
+🔹TEST 2 — Add a Commander-legal card  - working ✓
 =================================================
-ROUTE POST
-/{{CMD_COLLECTION_ID}}/add-card/{{LEGAL_CARD_ID}}
+- Add a GREEN card first (no commander yet)
+- Commander validation is skipped at this stage
 
-BODY - no body
+- Add 2 cards 1 to keep, 1 to delete later
 
-PAYLOAD - allowed to save a non legendary card 
+🔹ROUTE 
+    - http://localhost:8080/api/collections/:collectionId/add-card/:cardId
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}{{CMD_COLLECTION_ID}}/add-card/{{LEGAL_CARD_ID}}
+
+🔹BODY - no body
+
+🔹PAYLOAD - allowed to save a non legendary card 
 {
     "message": "Card added successfully",
     "card": {
         "name": "Honored Dreyleader",
         "quantity": 1
-    },
-    "collection": {
-        "_id": "694235483460c8d32c5135f8",
-        "name": "Commander Test Deck",
-        "type": "Commander",
-        "userId": "6940c7508223c5911f71762f",
-        "cards": [
-            {
-                "card": {
-                    ...
-                    "name": "Honored Dreyleader",
-                    "typeLine": "Creature — Squirrel Warrior", 
-                },
-                "quantity": 1,
-                "_id": "694237205d515858d5784b7a"
-            }
-        ],
-        "commander": null, <----------------------------------------
-        "subCollections": [],
-       ...
-    },
-    "warnings": []
+        ...
+    }
 }
-=================================================
-TEST 3 — Add a commander to commander collection
-=================================================
-ROUTE POST
-/{{CMD_COLLECTION_ID}}/add-card/{{COMMANDER_CARD}}
 
-BODY - no body
+=================================================
+🔹TEST 3 — Add a commander card     - working ✓
+=================================================
+🔹ROUTE POST                        
+    - http://localhost:8080/api/collections/:collectionId/add-card/:cardId
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}{{CMD_COLLECTION_ID}}/add-card/{{COMMANDER_CARD}}
 
-PAYLOAD
+🔹BODY - no body
+
+🔹PAYLOAD
 {
     "message": "Card added successfully",
     "card": {
         "name": "Kaalia of the Vast",
         "quantity": 1
-    },
-    "collection": {
-        "_id": "69420230fd39ec07fa906236",
-        "name": "Commander Test Deck",
-        "type": "Commander",
-        "userId": "6940c7508223c5911f71762f",
-        "cards": [
-            { ... },
-            {
-                "card": {
-                    ...
-                    "name": "Kaalia of the Vast",
-                    "manaCost": "{1}{R}{W}{B}",
-                    "cmc": 4,
-                    "typeLine": "Legendary Creature — Human Cleric", <-----------------
-                    ...
-                },
-                "quantity": 1,
-                "_id": "6942283ee31ec7839175c7f3"
-            }
-        ],
-        "subCollections": [],
-        ...
-    },
-    "warnings": []
+    }
 }
 
 =================================================
-TEST 4 — Add an existing card again
+TEST 4 — Add an existing card again  - working ✓
 =================================================
-ROUTE POST
-/{{CMD_COLLECTION_ID}}/add-card/{{LEGAL_CARD_ID}}
+🔹ROUTE POST - as above
 
-BODY - no body
+🔹BODY - no body
 
-PAYLOAD    400 Bad Request - does not save quantity still 1
+🔹PAYLOAD    400 Bad Request - does not save quantity still 1
 {
     "errors": [
-        "Card already exists in collection. 
-        Use PATCH /quantity to adjust."
+        "Card already exists in collection.
+         Cards qty updated from frontend
+         Use PATCH /quantity to adjust."
     ]
 }
 
 =================================================
-TEST 5 — Set the commander using non leg crt crd
+🔹TEST 5 — Set the commander using non leg crt crd
 =================================================
-ROUTE PATCH
-/{{CMD_COLLECTION_ID}}/commander/{{LEGAL_CARD_ID}}
+🔹ROUTE PATCH                          - working ✓
+    - /api/collections/:collectionId/commander/:cardId
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}{{CMD_COLLECTION_ID}}/commander/{{LEGAL_CARD_ID}}
 
-BODY - no body
 
-PAYLOAD    200 OK
+🔹BODY - no body
+
+🔹PAYLOAD    400 Bad Request
 {
     "message": "Commander must be a legendary creature"
 }
 
 =================================================
-TEST 6 — Set the commander using leg crt card
+🔹TEST 6 — Set the commander using leg crt card  - working ✓
 =================================================
-ROUTE PATCH
-/{{CMD_COLLECTION_ID}}/commander/{{COMMANDER_CARD}}
+🔹ROUTE PATCH                          
+    - /api/collections/:collectionId/commander/:cardId
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}{{CMD_COLLECTION_ID}}/commander/{{COMMANDER_CARD}}
 
-BODY - no body
 
-PAYLOAD    200 OK
+🔹BODY - no body
+
+🔹PAYLOAD    200 OK
 {
     "message": "Commander set successfully",
     "commander": {
-        "id": "69420434fd39ec07fa906246",
+        "id": "6943163ca1e63d6b9efc2ce2",
         "name": "Kaalia of the Vast",
         "typeLine": "Legendary Creature — Human Cleric"
     },
-    "collectionId": "694235483460c8d32c5135f8"
+    "collectionId": "69432472262724fb6fb4e963"
 }
 
 =================================================
-TEST 7 — Validate collection
+🔹TEST 7 — Increase quantity of existing card  - working ✓
+- this will be a front end route      
+- havn't dev'd decrease quantity yet
 =================================================
-ROUTE POST
-/{{CMD_COLLECTION_ID}}/validate
+🔹ROUTE PATCH 
+    - "/:collectionId/update-card/:cardId/quantity
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}{{CMD_COLLECTION_ID}}/update-card/{{LEGAL_CARD_ID}}/quantity
 
-BODY - no body
-
-PAYLOAD   200 OK
-{
-    "message": "Collection is valid",
-    "warnings": []
-}
-
-
-=================================================
-TEST 8 — Increase quantity of existing card 
-=================================================
-ROUTE PATCH 
-/{{CMD_COLLECTION_ID}}/update-card/{{LEGAL_CARD_ID}}/quantity
-
-BODY
+🔹BODY
 {
   "quantity": 3
 }
 
-PAYLOAD   400 BAD REQUEST   doesn't add to quantity stays at 
+🔹PAYLOAD   400 BAD REQUEST   doesn't add to quantity stays at 
 {
     "message": "Collection validation failed",
     "errors": [
-        "\"Honored Dreyleader\" violates Commander singleton rule (found 3)."
+        "\"Honored Dreyleader\" is outside the commander's color identity.",
+        "\"Honored Dreyleader\" violates Commander singleton rule (found 2)."
+    ],
+    "warnings": [
+        {
+            "card": "Honored Dreyleader",
+            "quantity": 2,
+            "max": 1,
+            "message": "Quantity exceeds max allowed for Commander"
+        },
+        "Commander deck must contain exactly 100 cards, found 3."
     ]
 }
 
 =================================================
-TEST 9 — Remove card from collection 
+🔹TEST 8 — Remove card from collection  - working ✓
 =================================================
-ROUTE   DELETE
-/{{STD_COLLECTION_ID}}/remove-card/{{LEGAL_CARD_ID}}
+🔹ROUTE   DELETE
+    - /api/collections/:collectionId/remove-card/:cardId
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}{{STD_COLLECTION_ID}}/remove-card/{{CARD_TO_DELETE}}
 
-PAYLOAD  200 OK 
+🔹PAYLOAD  200 OK 
 {
     "message": "Card removed",
     "collection": {
@@ -983,15 +856,60 @@ PAYLOAD  200 OK
     "warnings": []
 
 }
-=================================================
-TEST 10 — Unset commander card 
-=================================================
-ROUTE   PATCH
-{{BASE_URL}}/api/collections/{{CMD_COLLECTION_ID}}/unset-commander
 
-PAYLOAD  200 OK 
+=================================================
+🔹TEST 9 — Validate collection       - working ✓
+=================================================
+ROUTE POST
+    - /api/collections/:id/validate
+    - {{BASE_URL}}{{COLLECTION_BASE_URL}}{{CMD_COLLECTION_ID}}/validate
+
+BODY - no body
+
+PAYLOAD   200 OK
+{
+    "message": "Collection validation failed",
+    "errors": [
+        "\"Honored Dreyleader\" is outside the commander's color identity."
+    ],
+    "warnings": [
+        "Commander deck must contain exactly 100 cards, found 2."
+    ]
+}
+
+=================================================
+🔹TEST 10 — Unset commander card    - working ✓
+=================================================
+🔹ROUTE   PATCH
+    - /api/collections//:collectionId/unset-commander
+    - {{BASE_URL}}/api/collections/{{CMD_COLLECTION_ID}}/unset-commander
+
+🔹BODY - no body
+
+🔹PAYLOAD  200 OK 
 {
     "message": "Commander unset successfully",
     "collectionId": "694235483460c8d32c5135f8"
+
 }
+=================================================
+🔹TEST 11 — Delete Commander Collectin - working ✓
+=================================================
+🔹ROUTE   PATCH
+    - /api/collections//:id
+    - {{BASE_URL}}/api/collections/{{CMD_COLLECTION_ID}}/unset-commander
+
+🔹BODY - no body
+
+🔹PAYLOAD  200 OK 
+{
+    "message": "Collection \"Commander Test Deck\" deleted",
+    "collectionId": "69449d07754204327dc46560"
+}
+
+=================================================
+🔹🔹OTHER COLLECTION FORMATS VALIDATION🔹🔹🔹🔹
+=================================================
+ ....
+
 

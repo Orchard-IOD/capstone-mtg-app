@@ -46,7 +46,9 @@ exports.addCardToCollection = async (req, res) => {
     const { collectionId, cardId } = req.params;
 
     if (!collectionId || !cardId) {
-      return res.status(400).json({ message: "collectionId and cardId required" });
+      return res
+        .status(400)
+        .json({ message: "collectionId and cardId required" });
     }
 
     const savedCard = await Models.SavedCard.findById(cardId);
@@ -54,8 +56,10 @@ exports.addCardToCollection = async (req, res) => {
       return res.status(404).json({ message: "SavedCard not found" });
     }
 
-    const collection = await Models.Collection.findOne({ _id: collectionId, userId })
-      .populate("cards.card"); // Populate here
+    const collection = await Models.Collection.findOne({
+      _id: collectionId,
+      userId,
+    }).populate("cards.card"); // Populate here
 
     if (!collection) {
       return res.status(404).json({ message: "Collection not found" });
@@ -67,17 +71,26 @@ exports.addCardToCollection = async (req, res) => {
 
     if (existingCard) {
       return res.status(400).json({
-        errors: ["Card already exists in collection. Use PATCH /quantity to adjust."]
+        errors: [
+          `Card already exists in collection.
+          Cards qty updated from frontend
+          Use PATCH /quantity to adjust.`,
+        ],
       });
     }
 
     collection.cards.push({ card: savedCard._id, quantity: 1 });
 
+    // repopulate cards BEFORE validation
+    await collection.populate("cards.card");
+
     // Only validate non-Commander decks on add-card
     if (collection.type !== "Commander") {
       const { errors, warnings } = await validateCollection(collection);
       if (errors.length) {
-        return res.status(400).json({ message: "Collection validation failed", errors, warnings });
+        return res
+          .status(400)
+          .json({ message: "Collection validation failed", errors, warnings });
       }
     }
 
@@ -91,9 +104,9 @@ exports.addCardToCollection = async (req, res) => {
       message: "Card added successfully",
       card: {
         name: addedCard.card.name,
-        quantity: addedCard.quantity
+        quantity: addedCard.quantity,
       },
-      collection
+      collection,
     });
   } catch (error) {
     console.error("Add card error:", error);
@@ -186,8 +199,9 @@ exports.getCollectionById = async (req, res) => {
 
 exports.validateCollection = async (req, res) => {
   try {
-    const collection = await Models.Collection.findById(req.params.id)
-      .populate("cards.card");
+    const collection = await Models.Collection.findById(req.params.id).populate(
+      "cards.card"
+    );
 
     if (!collection) {
       return res.status(404).json({ message: "Collection not found" });
@@ -211,25 +225,6 @@ exports.validateCollection = async (req, res) => {
       if (!commanderCard && collection.commander) {
         errors.push("Commander card not found in collection.");
       }
-
-      // 🔑 COLOR IDENTITY VALIDATION (THIS IS THE FIX)
-      if (commanderCard) {
-        const commanderColors = new Set(commanderCard.color_identity || []);
-
-        for (const entry of collection.cards) {
-          const cardColors = entry.card?.color_identity || [];
-
-          for (const color of cardColors) {
-            if (!commanderColors.has(color)) {
-              errors.push(
-                `"${entry.card.name}" is outside the commander's color identity.`
-              );
-              break;
-            }
-          }
-        }
-      }
-
     }
 
     // Run shared + format rules (including validateCommanderColors if still present)
@@ -243,23 +238,22 @@ exports.validateCollection = async (req, res) => {
       return res.status(400).json({
         message: "Collection validation failed",
         errors,
-        warnings
+        warnings,
       });
     }
 
     return res.json({
       message: "Collection is valid",
-      warnings
+      warnings,
     });
   } catch (error) {
     console.error("Validation error:", error);
     return res.status(500).json({
       message: "Error validating collection",
-      error
+      error,
     });
   }
 };
-
 
 exports.deleteCollection = async (req, res) => {
   try {
@@ -367,7 +361,10 @@ exports.updateCardQuantity = async (req, res) => {
     }
 
     // update quantity
-    cardInCollection.quantity += quantity;
+    cardInCollection.quantity = quantity;
+
+    // populate before validating
+    await collection.populate("cards.card");
 
     // validate before saving
     const { errors, warnings } = validateCollection(collection);
@@ -376,6 +373,7 @@ exports.updateCardQuantity = async (req, res) => {
       return res.status(400).json({
         message: "Collection validation failed",
         errors,
+        warnings
       });
     }
 
@@ -412,36 +410,37 @@ exports.setCommander = async (req, res) => {
 
     if (!collectionId || !cardId) {
       return res.status(400).json({
-        message: "collectionId and cardId are required"
+        message: "collectionId and cardId are required",
       });
     }
 
     // Fetch collection and enforce ownership
-    const collection = await Models.Collection
-      .findOne({ _id: collectionId, userId })
-      .populate("cards.card");
+    const collection = await Models.Collection.findOne({
+      _id: collectionId,
+      userId,
+    }).populate("cards.card");
 
     if (!collection) {
       return res.status(404).json({
-        message: "Collection not found"
+        message: "Collection not found",
       });
     }
 
     // Must be Commander type
     if (collection.type !== "Commander") {
       return res.status(400).json({
-        message: "Commander can only be set on Commander collections"
+        message: "Commander can only be set on Commander collections",
       });
     }
 
     // Find card in collection
     const entry = collection.cards.find(
-      e => e.card._id.toString() === cardId
+      (e) => e.card._id.toString() === cardId
     );
 
     if (!entry) {
       return res.status(400).json({
-        message: "Card must exist in the collection to be set as commander"
+        message: "Card must exist in the collection to be set as commander",
       });
     }
 
@@ -453,7 +452,7 @@ exports.setCommander = async (req, res) => {
       !card.typeLine.includes("Creature")
     ) {
       return res.status(400).json({
-        message: "Commander must be a legendary creature"
+        message: "Commander must be a legendary creature",
       });
     }
 
@@ -470,15 +469,15 @@ exports.setCommander = async (req, res) => {
       commander: {
         id: card._id,
         name: card.name,
-        typeLine: card.typeLine
+        typeLine: card.typeLine,
       },
-      collectionId: collection._id
+      collectionId: collection._id,
     });
   } catch (error) {
     console.error("Set commander error:", error);
     res.status(500).json({
       message: "Error setting commander",
-      error
+      error,
     });
   }
 };

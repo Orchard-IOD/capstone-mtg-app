@@ -2,16 +2,21 @@ module.exports = (collection) => {
   const errors = [];
   const warnings = [];
 
-  const counts = {};
-  
-  const basicLands = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
+  if (collection.type !== "Standard") return { errors, warnings };
 
-  for (const card of collection.cards || []) {
-    const name = card.name;
-    counts[name] = (counts[name] || 0) + 1;
+  for (const entry of collection.cards || []) {
+    const card = entry.card;
+    const quantity = entry.quantity;
 
-    if (!basicLands.includes(name) && counts[name] > 4) {
-      errors.push(`"${name}" exceeds the Standard maximum of 4 copies.`);
+    if (!card) continue;
+
+    const isBasicLand =
+      card.typeLine?.toLowerCase().includes("basic land");
+
+    if (!isBasicLand && quantity > 4) {
+      errors.push(
+        `"${card.name}" exceeds the maximum of 4 copies allowed in Standard.`
+      );
     }
   }
 
