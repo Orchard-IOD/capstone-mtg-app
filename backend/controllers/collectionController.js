@@ -3,42 +3,26 @@ const validateCollection = require("../validators/collectionValidator");
 
 exports.createCollection = async (req, res) => {
   try {
-    const userId = req.user.id; // from JWT
-    const { name, type, cards = [], subCollections = [] } = req.body;
+    const { name, type, userId, cards } = req.body;
 
-    if (!name || !type) {
-      return res.status(400).json({
-        message: "Missing required fields",
-      });
+    if (!name || !type || !userId) {
+      return res.status(400).json({ message: "Missing required fields" });
     }
 
-    // Create the collection baseline
-    const formattedCards = cards.map((c) => ({
-      card: c.card,
-      quantity: 1,
-    }));
-
     const collection = await Models.Collection.create({
-      userId,
       name,
       type,
-      cards: formattedCards,
-      subCollections,
+      userId,
+      cards: cards || []
     });
 
-    // Add collection to user
-    await Models.User.findByIdAndUpdate(userId, {
-      $push: { collections: collection._id },
-    });
-
-    res.status(201).json({ collection });
+    res.status(201).json(collection); // <-- type will now be included
   } catch (err) {
-    res.status(500).json({
-      message: "Error creating collection",
-      error: err,
-    });
+    console.error(err);
+    res.status(500).json({ message: "Error creating collection" });
   }
 };
+
 
 exports.addCardToCollection = async (req, res) => {
   try {
