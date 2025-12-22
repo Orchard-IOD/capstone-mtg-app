@@ -1,5 +1,9 @@
 const Models = require("../models");
 const scryfallService = require("../services/scryfallService");
+const mongoose = require("mongoose")
+
+// helper 
+const toObjectId = (id) => new mongoose.Types.ObjectId(id);
 
 exports.searchCards = async (req, res) => {
   try {
@@ -39,7 +43,7 @@ exports.searchCards = async (req, res) => {
 exports.getCardById = async (req, res) => {
   try {
     const { id } = req.params;
-    const userId  = req.user.id;
+    const userId  = toObjectId(req.user.id);
 
     const card = await Models.SavedCard.findOne({ _id: id, userId });
 
@@ -61,9 +65,12 @@ exports.getCardById = async (req, res) => {
 
 
 exports.saveCard = async (req, res) => {
+  // console.log("req.user:", req.user);
+  // console.log("req.body:", req.body);
   try {
     const { scryfallId } = req.body;
-    const userId = req.user.id; // from JWT middleware
+    const userId = toObjectId(req.user.id); // ensure ObjectId
+
 
     if (!scryfallId) {
       return res.status(400).json({
@@ -110,7 +117,7 @@ exports.saveCard = async (req, res) => {
     };
 
     // Save card
-    const savedCard = await Models.SavedCard.create(cardToSave);
+    const savedCard = await Models.SavedCard.create({ ...cardToSave, userId });
 
     // Attach to user
     await Models.User.findByIdAndUpdate(userId, {
@@ -128,15 +135,13 @@ exports.saveCard = async (req, res) => {
 exports.deleteCard = async (req, res) => {
   try {
     const { scryfallId } = req.body;
-    const userId = req.user.id;
+    const userId = toObjectId(req.user.id); // ensure ObjectId
 
     if (!scryfallId) {
-      return res.status(400).json({
-        message: "scryfallId are required"
-      });
+      return res.status(400).json({ message: "scryfallId is required" });
     }
 
-    // Find and delete the card
+    // Find the card first
     const deletedCard = await Models.SavedCard.findOneAndDelete({
       userId,
       scryfallId
@@ -146,14 +151,15 @@ exports.deleteCard = async (req, res) => {
       return res.status(404).json({ message: "Card not found" });
     }
 
-  
+    // Remove reference from user's savedCards array
+    await Models.User.findByIdAndUpdate(userId, {
+      $pull: { savedCards: deletedCard._id }
+    });
+
     res.json({ message: "Card deleted successfully", deletedCard });
   } catch (error) {
     console.error("Error deleting card:", error);
-    res.status(500).json({
-      message: "Error deleting card",
-      error
-    });
+    res.status(500).json({ message: "Error deleting card", error });
   }
 };
 
@@ -161,7 +167,7 @@ exports.deleteCard = async (req, res) => {
 
 exports.getSavedCards = async (req, res) => {
   try {
-    const userId = req.user.id; // from JWT
+    const userId = toObjectId(req.user.id); // from JWT
 
     const cards = await Models.SavedCard.find({ userId });
 

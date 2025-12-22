@@ -23,8 +23,21 @@ exports.register = async (req, res) => {
       password: hashedPassword,
     });
 
-    // On register, just return user info - no token
-    res.status(201).json({ user });
+    const token = jwt.sign(
+      { id: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    return res.status(201).json({
+      message: "Register successful",
+      token,
+      user: {
+        id: user._id,
+        userName: user.userName,
+        email: user.email,
+      },
+    });
   } catch (error) {
     console.error("Register error:", error);
     res.status(500).json({ message: "Error registering user" });
@@ -52,6 +65,7 @@ exports.login = async (req, res) => {
       token,
       user: {
         id: user._id,
+        userName: user.userName,
         email: user.email,
       },
     });

@@ -3,7 +3,8 @@ const validateCollection = require("../validators/collectionValidator");
 
 exports.createCollection = async (req, res) => {
   try {
-    const { name, type, userId, cards } = req.body;
+    const { name, type } = req.body;
+    const userId = req.user.id;
 
     if (!name || !type || !userId) {
       return res.status(400).json({ message: "Missing required fields" });
@@ -13,7 +14,7 @@ exports.createCollection = async (req, res) => {
       name,
       type,
       userId,
-      cards: cards || []
+      cards: [],
     });
 
     res.status(201).json(collection); // <-- type will now be included
@@ -22,7 +23,6 @@ exports.createCollection = async (req, res) => {
     res.status(500).json({ message: "Error creating collection" });
   }
 };
-
 
 exports.addCardToCollection = async (req, res) => {
   try {
@@ -35,11 +35,13 @@ exports.addCardToCollection = async (req, res) => {
         .json({ message: "collectionId and cardId required" });
     }
 
+    // check if card exists
     const savedCard = await Models.SavedCard.findById(cardId);
     if (!savedCard) {
       return res.status(404).json({ message: "SavedCard not found" });
     }
 
+    // check if collection exists
     const collection = await Models.Collection.findOne({
       _id: collectionId,
       userId,
@@ -49,6 +51,7 @@ exports.addCardToCollection = async (req, res) => {
       return res.status(404).json({ message: "Collection not found" });
     }
 
+    // prevent duplicates
     const existingCard = collection.cards.find(
       (entry) => entry.card._id.toString() === savedCard._id.toString()
     );
@@ -63,28 +66,50 @@ exports.addCardToCollection = async (req, res) => {
       });
     }
 
-    collection.cards.push({ card: savedCard._id, quantity: 1 });
+    // mimic collection state for validation
+    const testCollection = collection.toObject();
+    testCollection.cards = [
+      ...testCollection.cards,
+      { card: savedCard._id, quantity: 1 },
+    ];
 
-    // repopulate cards BEFORE validation
-    await collection.populate("cards.card");
-
-    // Only validate non-Commander decks on add-card
+    // validate (skip Commander rules on add)
     if (collection.type !== "Commander") {
-      const { errors, warnings } = await validateCollection(collection);
+      const { errors, warnings } = await validateCollection(testCollection);
+
       if (errors.length) {
-        return res
-          .status(400)
-          .json({ message: "Collection validation failed", errors, warnings });
+        return res.status(400).json({
+          message: "Collection validation failed",
+          errors,
+          warnings,
+        });
       }
     }
 
+    // persist after validation
+    collection.cards.push({ card: savedCard._id, quantity: 1 });
     await collection.save();
+
+    // // repopulate cards BEFORE validation
+    // await collection.populate("cards.card");
+
+    // // Only validate non-Commander decks on add-card
+    // if (collection.type !== "Commander") {
+    //   const { errors, warnings } = await validateCollection(collection);
+    //   if (errors.length) {
+    //     return res
+    //       .status(400)
+    //       .json({ message: "Collection validation failed", errors, warnings });
+    //   }
+    // }
+
+    // await collection.save();
 
     const addedCard = collection.cards.find(
       (entry) => entry.card._id.toString() === savedCard._id.toString()
     );
 
-    res.json({
+    res.status(201).json({
       message: "Card added successfully",
       card: {
         name: addedCard.card.name,
@@ -357,7 +382,7 @@ exports.updateCardQuantity = async (req, res) => {
       return res.status(400).json({
         message: "Collection validation failed",
         errors,
-        warnings
+        warnings,
       });
     }
 

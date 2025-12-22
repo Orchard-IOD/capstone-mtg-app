@@ -9,17 +9,24 @@ const http = axios.create({
 });
 
 // Search cards
-exports.searchCards = async (q) => {
-  if (!q || q.trim() === "") {
-    throw new Error("Query is required");
+exports.searchScryfallCards = async (q) => {
+  if (!q || !q.trim()) return [];
+
+  try {
+    const res = await http.get("/cards/search", {
+      params: { q: q.trim() },
+    });
+
+    return res.data.data || [];
+  } catch (err) {
+    // 🔑 Scryfall returns 404/422 when no results
+    if (err.response && [404, 422].includes(err.response.status)) {
+      return [];
+    }
+    throw err;
   }
-
-  const res = await http.get(`/cards/search`, {
-    params: { q: q.trim() }
-  });
-
-  return res.data.data;
 };
+
 
 // Get card by Scryfall ID
 exports.getCardById = async (id) => {

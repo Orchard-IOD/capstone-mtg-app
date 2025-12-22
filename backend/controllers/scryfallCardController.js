@@ -3,7 +3,7 @@ const scryfallService = require("../services/scryfallService");
 exports.searchCards = async (req, res) => {
   try {
     const { q } = req.query;
-    const cards = await scryfallService.searchCards(q);
+    const cards = await scryfallService.searchScryfallCards(q);
     res.json(cards);
   } catch (err) {
     res.status(500).json({ message: "Scryfall search failed", error: err.message });

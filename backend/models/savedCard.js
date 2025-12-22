@@ -10,7 +10,6 @@ const savedCardSchema = new Schema({
   scryfallId: {
     type: String,
     required: true,
-    unique: true, // ensure no duplicate card printings
   },
   name: {
     type: String,
@@ -66,5 +65,8 @@ const savedCardSchema = new Schema({
     default: Date.now,
   }
 });
+
+// Compound index to ensure a user cannot save the same card twice
+savedCardSchema.index({ userId: 1, scryfallId: 1 }, { unique: true });
 
 module.exports = mongoose.model("SavedCard", savedCardSchema);
