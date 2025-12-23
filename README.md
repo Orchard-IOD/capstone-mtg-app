@@ -1,10 +1,11 @@
-<!-- Raw un edited thus far ... just notes -->
+connect to backend express server
+- npm run server
 This app explores using the Scryfall MTG API
 Scryfall (SF) provides a REST-like API for ingesting MTG card data programmatically. The API exposes information available on the regular site in easy-to-consume formats.
 The use of Scryfall data and images are provided as part of the
 Wizards of the Coast Fan Content Policy
 
-- A user can save individual cards in savedCards for general quick access.
+- A user can save individual cards for general quick access.
 - Collections are more structured:
       Commander,
       Standard,
@@ -16,7 +17,7 @@ Wizards of the Coast Fan Content Policy
       Binder,
       Sub-collections allow decks to have sideboards or subfolders.
 
-User Model - save cards and collections forthe user
+User Model - save cards and collections for the user
 SavedCard Model - Represents individual Magic cards saved by a user. Save cards into `SavedCard` collection. This must happen before adding cards to collections.
 Collection Model - Various formats and storing techniques for cards
 
@@ -28,20 +29,28 @@ validated domain rules (MTG legality, quantities, etc.)
 real backend engineering
 
 
-=================================================
-🔹🔹🔹🔹🔹 BACKEND POSTMAN TESTS  🔹🔹🔹🔹🔹
-=================================================
+ ---
+ 
+ 🔹🔹🔹🔹🔹 BACKEND POSTMAN TESTS  🔹🔹🔹🔹🔹
+
+ ---
+
 BASE ROUTE: http://localhost:8080
-=================================================
+
+---
 
 
-=================================================
+---
+
 🔹🔹🔹 AUTH - register and login user  🔹🔹🔹🔹
-=================================================
+
+---
 🔹ROUTE http://localhost:8080/api/auth
-=================================================
+
+---
 🔹🔹🔹REGISTER USER🔹🔹🔹       - working ✓
-=================================================
+
+---
 🔹ROUTE POST /register 
 
 🔹BODY
@@ -69,10 +78,14 @@ BASE ROUTE: http://localhost:8080
         "__v": 0
     }
 }
+
 -------------------------------------------------
 
 🔹LOGIN USER🔹- working ✓
-=================================================
+
+
+---
+
 🔹ROUTE POST /login 
 
 🔹BODY
@@ -99,24 +112,33 @@ between a client and a server as a JSON object
         "email": "orchard@example.com"
     }
 }
-=================================================
+
+---
 
 
-=================================================
-=================================================
+---
+
+---
+
 🔹🔹🔹🔹🔹🔹🔹 CARDS API 🔹🔹🔹🔹🔹🔹🔹🔹
-=================================================
-🔹BASE ROUTE /api/cards
-=================================================
 
-=================================================
-=================================================
+---
+
+🔹BASE ROUTE /api/cards
+
+---
+
+---
+
+---
+
 🔹🔹🔹SEARCH CARD USING SCRYFALL API 🔹🔹🔹🔹
-=================================================
+
+---
   - External - PUBLIC - routes (no token rqd)
   - uses Scryfall API to search
   - uses scryfallController 
-=================================================
+---
 🔹SEARCH
 
 🔹ROUTE GET /sf/search?q=black+lotus  - working ✓
@@ -130,17 +152,21 @@ between a client and a server as a JSON object
 
 🔹PAYLOAD - {...}
 
-=================================================
-=================================================
+---
+
+---
+
 🔹🔹🔹SEARCH CARD USING INTERNAL ROUTES 🔹🔹🔹 
-=================================================
+
+---
 - Internal routes - search/save/retreive/show 
   - uses savedCardController  
   - All Internal requests are protected using 
       authMiddleware
   - All Internal requests require:
     - Authorization: Bearer {{TOKEN}} in headers
-=================================================
+
+---
 🔹SEARCH - working ✓
 - pre-req: a saved card
 🔹ROUTE GET /search?q=black+lotus  
@@ -151,9 +177,11 @@ between a client and a server as a JSON object
     use SF card id as param 
 🔹PAYLOAD - { ...Black Lotus }
 
-=================================================
+---
+
 🔹🔹🔹CARDS TO SAVE 🔹🔹🔹 
-=================================================
+
+---
 CARDS - SFid
 🔹Cards to test STANDARD validation
 LEGAL
@@ -202,9 +230,11 @@ NOT LEGAL
 - Black Lotus: bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd NL
     (actually Banned from Commander decks)
 
-=================================================
+---
+
 🔹🔹🔹SAVE CARD🔹🔹🔹             - working ✓
-=================================================
+
+---
 🔹ROUTE POST /save 
 
 🔹BODY
@@ -227,9 +257,11 @@ NOT LEGAL
         "__v": 0
 }
 
-=================================================
+---
+
 🔹🔹🔹SAVE CARD - DUPLICATE SAVE🔹🔹- working ✓
-=================================================
+
+---
 🔹ROUTE POST /save 
 
 🔹BODY
@@ -244,8 +276,10 @@ NOT LEGAL
   }
 
 ================================================
+
 🔹🔹🔹DELETE SAVED CARD🔹🔹🔹 - working ✓
-=================================================
+
+================================================
 🔹ROUTE DELETE /api/cards/delete 
 - use scryfallId not mongodb _id
 
@@ -257,18 +291,22 @@ NOT LEGAL
 🔹PAYLOAD
 {"message":"Card deleted successfully","card":{ ... "scryfallId":"9766a427-2bb3-4028-a502-d1194cdc93aa","name":"Battle Cry Goblin", ...}}
 
-=================================================
+---
+
 🔹🔹🔹GET ALL SAVED CARDS FOR A USER🔹🔹🔹 
-=================================================
+
+---
 🔹ROUTE  GET /api/cards/saved        working ✓
 - user id token passed through headers JWT
 
 🔹PAYLOAD
 [{...card}, {...card}, ...]
 
-=================================================
+---
+
 🔹🔹🔹GET SPECIFIC SAVED CARD FOR A USER🔹🔹🔹 
-=================================================
+
+---
 🔹ROUTE  GET /:id       working ✓
 - user id token passed through headers JWT
 - pass mdb _id value for card
@@ -277,17 +315,20 @@ NOT LEGAL
 { ... }
 
 
-=================================================
-=================================================
+---
+
+---
+
 🔹🔹 COLLECTIONS - a place to collect cards 🔹🔹
-=================================================
+
+---
 🔹BASE ROUTE /api/collections
 🔹HEADER for all requests
     - Authorization: Bearer {{TOKEN}}
 🔹COLLECTION TYPES
-=================================================
+---
 
-=================================================
+---
 🔹DECK FORMAT COLLECTION TYPES:
 ----------------------------
   - Commander,        <------------:::::
@@ -303,22 +344,27 @@ NOT LEGAL
   - GeneralCollection,
   - SetCollection,
   
-=================================================
+---
+
 🔹COLLECTION RULES
-=================================================
+
+---
 - Each Collection has their own set of rules.
 - Some more complicated than othes.
 - Used a set COLLECTION VALIDATORS to use the
      rules to validate each type of collection
 
 - Refer to collection validators below
-=================================================
+---
 
 
-=================================================
-=================================================
+---
+
+---
+
 🔹COLLECTION VALIDATORS🔹
-=================================================
+
+---
 validators/
   collectionValidator.js
   index.js
@@ -355,12 +401,17 @@ validators/
       validateBinderAnyCard.js
 
 
-=================================================
-=================================================
+---
+
+---
+
 🔹🔹🔹🔹🔹COLLECTION VALIDATION 🔹🔹🔹🔹🔹🔹
-=================================================
+
+---
+
 🔹Validation Strategy🔹          - important 
-=================================================
+
+---
 Two classes of validation results:
 
 - HARD ERRORS (BLOCK SAVE)
@@ -369,9 +420,11 @@ Two classes of validation results:
 - WARNINGS (ALLOW SAVE)
   - Warnings annotate state.
 
-=================================================
+---
+
 🔹HARD ERRORS🔹
-=================================================
+
+---
 Occur when the collection is illegal.
 
 If any errors exist, collection is illegal:
@@ -387,9 +440,11 @@ Examples
 - Banned card
 - Commander rules violated
 
-=================================================
+---
+
 🔹WARNINGS🔹
-=================================================
+
+---
 
 Occur when collection is legal 
 - suboptimal or incomplete
@@ -405,10 +460,12 @@ Examples
 - Commander deck not at recommended size
 - Limited pool smaller than typical
 
-=================================================
-=================================================
+---
+---
+
 🔹🔹CARD QUANTITY & COLLECTION VALIDATION🔹🔹🔹
-=================================================
+
+---
 🔹ROUTE  PATCH  /api/collections
     /:collectionId/cards/:cardId/quantity
 
@@ -428,10 +485,13 @@ Examples
 | Quantity valid                     | save      |
 
 
-=================================================
-=================================================
+---
+
+---
+
 🔹🔹🔹HOW COLLECTION VALIDATION WORKS🔹🔹🔹🔹
-=================================================
+
+---
 - validators/index.js
 - validators/collectionValidator.js
 - validators/rules ...
@@ -470,24 +530,24 @@ will:
 - No illegal state ever persists
 - Frontend cannot “cheat”
 
-=================================================
+---
 
 
-=================================================
-=================================================
+---
+---
 TESTS
-=================================================
+---
 - STANDARD DECK TESTS
 - COMMANDER DECK TESTS
-=================================================
+---
 
 
-=================================================
-=================================================
+---
+---
 🔹🔹🔹🔹STANDARD COLLECTION VALIDATION🔹🔹🔹🔹
-=================================================
+---
 🔹TEST 1 — Create an empty Standard collection
-=================================================
+---
 🔹ROUTE POST /                      - working ✓
 
 🔹BODY
@@ -510,9 +570,9 @@ TESTS
     }
 }
 
-=================================================
+---
 🔹TEST 2 — Add a Standard-legal card  - working ✓
-=================================================
+---
 🔹ROUTE POST
 /{{STD_COLLECTION_ID}}/add-card/{{LEGAL_CARD_ID}}
 
@@ -545,9 +605,9 @@ TESTS
     ]
 }
 
-=================================================
+---
 🔹TEST 3 — Validate clean Standard deck - working ✓
-=================================================
+---
 🔹ROUTE  POST  /{{collectionId}}/validate
 
 🔹BODY - no body
@@ -560,9 +620,9 @@ TESTS
     ]
 }
 
-=================================================
+---
 🔹TEST 4 — Add card from NON-Standard set - error
-=================================================
+---
 🔹ROUTE POST                           - working ✓
 /{{STD_COLLECTION_ID}}/add-card/{{STD_NON_LEGAL_CARD_ID}}
 
@@ -579,9 +639,9 @@ TESTS
     ]
 }
 
-=================================================
+---
 🔹TEST 5 — Add an existing card again   - working ✓
-=================================================
+---
 🔹ROUTE POST
 /{{STD_COLLECTION_ID}}/add-card/{{LEGAL_CARD_ID}}
 
@@ -596,10 +656,10 @@ TESTS
     ]
 }
 
-=================================================
+---
 🔹TEST 6 — Increase quantity of existing card 
 - this will be a front end route      - working ✓
-=================================================
+---
 🔹ROUTE PATCH                          
 /{{collectionId}}/update-card/{{addedCardId}}/quantity
 
@@ -637,9 +697,9 @@ TESTS
     }
 }
 
-=================================================
+---
 🔹TEST 7 — Exceed quantity of existing card 
-=================================================
+---
 🔹ROUTE PATCH                         - working ✓
 {{STD_COLLECTION_ID}}/update-card/{{LEGAL_CARD_ID}}/quantity
 
@@ -665,9 +725,9 @@ TESTS
     ]
 }
 
-=================================================
+---
 🔹TEST 8 — Remove card from collection  - working ✓
-=================================================
+---
 🔹ROUTE   DELETE
 /{{STD_COLLECTION_ID}}/remove-card/{{LEGAL_CARD_ID}}
 
@@ -688,16 +748,16 @@ TESTS
         "Standard decks must contain at least 60 cards."
     ]
 }
-=================================================
+---
 
 
 
-=================================================
-=================================================
+---
+---
 🔹🔹🔹 COMMANDER COLLECTION VALIDATION🔹🔹🔹🔹
-=================================================
+---
 TEST 1 — Create an empty Commander collection
-=================================================
+---
 🔹ROUTE POST /                      - working ✓
 
 🔹BODY
@@ -721,9 +781,9 @@ TEST 1 — Create an empty Commander collection
     }
 }
 
-=================================================
+---
 🔹TEST 2 — Add a Commander-legal card  - working ✓
-=================================================
+---
 - Add a GREEN card first (no commander yet)
 - Commander validation is skipped at this stage
 
@@ -742,9 +802,9 @@ TEST 1 — Create an empty Commander collection
     }
 }
 
-=================================================
+---
 🔹TEST 3 — Add a commander card
-=================================================
+---
 🔹ROUTE POST                        - working ✓
 /{{CMD_COLLECTION_ID}}/add-card/{{COMMANDER_CARD}}
 
@@ -759,9 +819,9 @@ TEST 1 — Create an empty Commander collection
     }
 }
 
-=================================================
+---
 TEST 4 — Add an existing card again  - working ✓
-=================================================
+---
 🔹ROUTE POST
 /{{CMD_COLLECTION_ID}}/add-card/{{LEGAL_CARD_ID}}
 
@@ -776,9 +836,9 @@ TEST 4 — Add an existing card again  - working ✓
     ]
 }
 
-=================================================
+---
 🔹TEST 5 — Set the commander using non leg crt crd
-=================================================
+---
 🔹ROUTE PATCH                          - working ✓
 /{{CMD_COLLECTION_ID}}/commander/{{LEGAL_CARD_ID}}
 
@@ -789,9 +849,9 @@ TEST 4 — Add an existing card again  - working ✓
     "message": "Commander must be a legendary creature"
 }
 
-=================================================
+---
 🔹TEST 6 — Set the commander using leg crt card  - working ✓
-=================================================
+---
 🔹ROUTE PATCH                          
 /{{CMD_COLLECTION_ID}}/commander/{{COMMANDER_CARD}}
 
@@ -808,9 +868,9 @@ TEST 4 — Add an existing card again  - working ✓
     "collectionId": "69432472262724fb6fb4e963"
 }
 
-=================================================
+---
 🔹TEST 7 — Validate collection       - working ✓
-=================================================
+---
 ROUTE POST
 /{{CMD_COLLECTION_ID}}/validate
 
@@ -828,9 +888,9 @@ PAYLOAD   200 OK
 }
 
 
-=================================================
+---
 🔹TEST 8 — Increase quantity of existing card  - working ✓
-=================================================
+---
 🔹ROUTE PATCH 
 /{{CMD_COLLECTION_ID}}/update-card/{{LEGAL_CARD_ID}}/quantity
 
@@ -857,9 +917,9 @@ PAYLOAD   200 OK
     ]
 }
 
-=================================================
+---
 🔹TEST 9 — Remove card from collection  - working ✓
-=================================================
+---
 🔹ROUTE   DELETE
 /{{STD_COLLECTION_ID}}/remove-card/{{LEGAL_CARD_ID}}
 
@@ -886,9 +946,9 @@ PAYLOAD   200 OK
 
 }
 
-=================================================
+---
 🔹TEST 10 — Unset commander card    - working ✓
-=================================================
+---
 🔹ROUTE   PATCH
 {{BASE_URL}}/api/collections/{{CMD_COLLECTION_ID}}/unset-commander
 
@@ -898,9 +958,9 @@ PAYLOAD   200 OK
     "collectionId": "694235483460c8d32c5135f8"
 }
 
-=================================================
+---
 🔹🔹OTHER COLLECTION FORMATS VALIDATION🔹🔹🔹🔹
-=================================================
+---
  ....
 
 
@@ -920,10 +980,10 @@ PAYLOAD   200 OK
 
 
 
-=================================================
-=================================================
+---
+---
 - test validation system end2end using Postman
-=================================================
+---
 RESEARCH
 
 Quantity Rules Table (Backend Reference)
@@ -940,7 +1000,7 @@ Binder	Unlimited	Binder pages can store any #
 
 
 
-=================================================
+---
 TODO's 
 ✅ Add update card quantity endpoint
 ✅ Add remove card from collection

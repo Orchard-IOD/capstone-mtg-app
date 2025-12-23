@@ -1,5 +1,6 @@
 import CollectionCard from "./CollectionCard";
 
+// component to house CollectionCard components
 export default function CollectionCards({ cards, collectionId, collectionType, commanderId, onRefresh }) {
   if (!cards.length) return <p>No cards yet</p>;
 

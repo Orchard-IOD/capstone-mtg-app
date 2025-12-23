@@ -3,6 +3,7 @@ import API from "../../api/axios";
 import CreateCollectionForm from "../collections/CreateCollectionForm";
 import { Link } from "react-router-dom";
 
+// collections homepage cpmponent - create and link to individual collections
 export default function CollectionsPage() {
   const [collections, setCollections] = useState([]);
 

@@ -3,13 +3,15 @@ const validateCollection = require("../validators/collectionValidator");
 
 exports.createCollection = async (req, res) => {
   try {
-    const { name, type } = req.body;
-    const userId = req.user.id;
+    const { name, type } = req.body;  //values from body {}
+    const userId = req.user.id; // user id from JWT
 
+    // validate rqd feilds
     if (!name || !type || !userId) {
       return res.status(400).json({ message: "Missing required fields" });
     }
 
+    // create new collection
     const collection = await Models.Collection.create({
       name,
       type,
@@ -17,18 +19,21 @@ exports.createCollection = async (req, res) => {
       cards: [],
     });
 
-    res.status(201).json(collection); // <-- type will now be included
+    res.status(201).json(collection); // res wt collection
   } catch (err) {
+    // log and return error
     console.error(err);
     res.status(500).json({ message: "Error creating collection" });
   }
 };
 
+// add card to collection
 exports.addCardToCollection = async (req, res) => {
   try {
     const userId = req.user.id;
     const { collectionId, cardId } = req.params;
 
+    // validate required parameters
     if (!collectionId || !cardId) {
       return res
         .status(400)
@@ -109,11 +114,13 @@ exports.addCardToCollection = async (req, res) => {
   }
 };
 
+// remove card from collection
 exports.removeCardFromCollection = async (req, res) => {
   try {
     const userId = req.user.id;
     const { collectionId, cardId } = req.params;
 
+    // find collection
     const collection = await Models.Collection.findOne({
       _id: collectionId,
       userId,
@@ -123,16 +130,19 @@ exports.removeCardFromCollection = async (req, res) => {
       return res.status(404).json({ message: "Collection not found" });
     }
 
+    // filter out the card to remove it
     collection.cards = collection.cards.filter(
       (entry) => entry.card.toString() !== cardId
     );
 
     await collection.save();
 
+    // re-populate cards after removal
     const populatedCollection = await Models.Collection.findById(
       collection._id
     ).populate("cards.card");
 
+    // validate updated collection
     const { warnings } = validateCollection(populatedCollection);
 
     res.json({
@@ -148,12 +158,13 @@ exports.removeCardFromCollection = async (req, res) => {
   }
 };
 
+// get all collections for user
 exports.getUserCollections = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user.id; // from JWT
 
     const collections = await Models.Collection.find({ userId })
-      .populate("cards.card")
+      .populate("cards.card") //populate card details
       .populate("subCollections");
 
     res.json(collections);
@@ -165,6 +176,7 @@ exports.getUserCollections = async (req, res) => {
   }
 };
 
+// get a single collection by id
 exports.getCollectionById = async (req, res) => {
   try {
     const userId = req.user.id; // from JWT
@@ -174,7 +186,7 @@ exports.getCollectionById = async (req, res) => {
       _id: id,
       userId,
     })
-      .populate("cards.card")
+      .populate("cards.card") //populate card details
       .populate("subCollections");
 
     if (!collection) {
@@ -192,6 +204,7 @@ exports.getCollectionById = async (req, res) => {
   }
 };
 
+// validate a collections rules
 exports.validateCollection = async (req, res) => {
   try {
     const collection = await Models.Collection.findById(req.params.id).populate(
@@ -205,6 +218,7 @@ exports.validateCollection = async (req, res) => {
     const errors = [];
     const warnings = [];
 
+    // Commander specific validation
     if (collection.type.toLowerCase() === "commander") {
       // Commander must be set
       if (!collection.commander) {
@@ -250,11 +264,13 @@ exports.validateCollection = async (req, res) => {
   }
 };
 
+// delete a collection
 exports.deleteCollection = async (req, res) => {
   try {
     const userId = req.user.id; // from JWT
     const { id } = req.params; // collectionId
 
+    // find and delete collection
     const collection = await Models.Collection.findByIdAndDelete({
       _id: id,
       userId,
@@ -277,6 +293,7 @@ exports.deleteCollection = async (req, res) => {
   }
 };
 
+// Future enhancement of collections 
 exports.addSubCollection = async (req, res) => {
   try {
     const { id } = req.params;
@@ -298,6 +315,7 @@ exports.addSubCollection = async (req, res) => {
   }
 };
 
+// Future enhancement of collections 
 exports.removeSubCollection = async (req, res) => {
   try {
     const { id } = req.params;
@@ -319,9 +337,10 @@ exports.removeSubCollection = async (req, res) => {
   }
 };
 
+// update card quantity in collection
 exports.updateCardQuantity = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user.id; // from JWT
     const { collectionId, cardId } = req.params;
     const { quantity } = req.body;
 
@@ -398,6 +417,7 @@ exports.updateCardQuantity = async (req, res) => {
   }
 };
 
+// set commander for Commander collection
 exports.setCommander = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -477,6 +497,7 @@ exports.setCommander = async (req, res) => {
   }
 };
 
+// unset a commander
 exports.unsetCommander = async (req, res) => {
   try {
     const userId = req.user.id;

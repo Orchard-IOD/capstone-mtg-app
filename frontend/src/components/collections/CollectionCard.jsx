@@ -9,7 +9,7 @@ export default function CollectionCard({
   collectionId,
   collectionType,
   commanderId,
-  onRefresh,
+  onRefresh, // prop passed down from CollectionDetail component, calls fetchCollection()
 }) {
   const showQuantityControls = collectionType !== "Commander";
 

@@ -66,7 +66,7 @@ const savedCardSchema = new Schema({
   }
 });
 
-// Compound index to ensure a user cannot save the same card twice
+// compound index to ensure a user cannot save the same card twice
 savedCardSchema.index({ userId: 1, scryfallId: 1 }, { unique: true });
 
 module.exports = mongoose.model("SavedCard", savedCardSchema);

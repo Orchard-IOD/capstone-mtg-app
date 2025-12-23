@@ -2,20 +2,23 @@ const Models = require("../models");
 const scryfallService = require("../services/scryfallService");
 const mongoose = require("mongoose")
 
-// helper 
+// helper function- convert string ID to Mongoose ObjectId
 const toObjectId = (id) => new mongoose.Types.ObjectId(id);
 
+// search saved cards by name
 exports.searchCards = async (req, res) => {
   try {
-    const { q } = req.query;
+    const { q } = req.query; // get search query
     const userId = req.user.id; // from JWT middleware
 
+    // build MongoDB query
     let query = { userId };
 
     if (!userId) {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
+    // validate query parameter
     if (!q || q.trim() === "") {
       return res.status(400).json({
         message: "Query parameter 'q' is required"
@@ -27,10 +30,13 @@ exports.searchCards = async (req, res) => {
       query.name = { $regex: q, $options: "i" }; // case-insensitive
     }
 
+    // execute query
     const cards = await Models.SavedCard.find(query);
 
+    // return cards
     res.json(cards);
   } catch (error) {
+    // log and return response error
     console.error("Saved card search error:", error);
     res.status(500).json({
       message: "Error searching saved cards",
@@ -39,12 +45,13 @@ exports.searchCards = async (req, res) => {
   }
 };
 
-
+// get a single saved card by ID
 exports.getCardById = async (req, res) => {
   try {
-    const { id } = req.params;
-    const userId  = toObjectId(req.user.id);
+    const { id } = req.params; // card ID from route params
+    const userId  = toObjectId(req.user.id); // convert user ID to ObjectId
 
+    // find card
     const card = await Models.SavedCard.findOne({ _id: id, userId });
 
     if (!card) {
@@ -53,8 +60,10 @@ exports.getCardById = async (req, res) => {
       });
     }
 
+    // return card
     res.json(card);
   } catch (error) {
+    // log and return response error
     console.error("Get card error:", error);
     res.status(500).json({
       message: "Error fetching card",
@@ -63,15 +72,16 @@ exports.getCardById = async (req, res) => {
   }
 };
 
-
+// save card to card vault
 exports.saveCard = async (req, res) => {
   // console.log("req.user:", req.user);
   // console.log("req.body:", req.body);
   try {
-    const { scryfallId } = req.body;
-    const userId = toObjectId(req.user.id); // ensure ObjectId
+    const { scryfallId } = req.body; // scryfall card id
+    const userId = toObjectId(req.user.id); // convert user ID to ObjectId
 
 
+    // validate input
     if (!scryfallId) {
       return res.status(400).json({
         message: "scryfallId are required"
@@ -127,21 +137,24 @@ exports.saveCard = async (req, res) => {
     res.status(201).json({ message: "Card saved", savedCard });
 
   } catch (error) {
+    // log and return response error
     console.error("Save card error:", error);
     res.status(500).json({ message: "Error saving card" });
   }
 };
 
+// delete a seved card
 exports.deleteCard = async (req, res) => {
   try {
     const { scryfallId } = req.body;
     const userId = toObjectId(req.user.id); // ensure ObjectId
 
+    // validate input
     if (!scryfallId) {
       return res.status(400).json({ message: "scryfallId is required" });
     }
 
-    // Find the card first
+    // Find the card and delete
     const deletedCard = await Models.SavedCard.findOneAndDelete({
       userId,
       scryfallId
@@ -151,28 +164,31 @@ exports.deleteCard = async (req, res) => {
       return res.status(404).json({ message: "Card not found" });
     }
 
-    // Remove reference from user's savedCards array
+    // remove reference from user's savedCards array
     await Models.User.findByIdAndUpdate(userId, {
       $pull: { savedCards: deletedCard._id }
     });
 
     res.json({ message: "Card deleted successfully", deletedCard });
   } catch (error) {
+    // log and return response error
     console.error("Error deleting card:", error);
     res.status(500).json({ message: "Error deleting card", error });
   }
 };
 
 
-
+// get all saved cards for a user
 exports.getSavedCards = async (req, res) => {
   try {
     const userId = toObjectId(req.user.id); // from JWT
 
+    // find all cards belonging to this user
     const cards = await Models.SavedCard.find({ userId });
 
     res.json(cards);
   } catch (error) {
+    // log and return response error
     console.error("Error fetching saved cards:", error);
     res.status(500).json({ message: "Error fetching saved cards" });
   }

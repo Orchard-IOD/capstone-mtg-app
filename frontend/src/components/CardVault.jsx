@@ -1,4 +1,4 @@
-// SavedCards.jsx
+// SavedCards.jsx to be renamed to CardVault in future dev
 import { useEffect, useState } from "react";
 import API from "../api/axios";
 import Card from "./Card";
@@ -6,10 +6,11 @@ import Card from "./Card";
 export default function SavedCards() {
   const [cards, setCards] = useState([]);
 
+  // fetch saved cards once when component mounts
   useEffect(() => {
     const fetchSavedCards = async () => {
-      const res = await API.get("/cards/saved");
-      setCards(res.data);
+      const res = await API.get("/cards/saved"); // savedCards from b-end
+      setCards(res.data); // store cards in state
     };
 
     fetchSavedCards();

@@ -5,11 +5,11 @@ import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 export default function SearchCards() {
-  const { user, logout } = useContext(AuthContext);
-  const [query, setQuery] = useState("");
-  const [cards, setCards] = useState([]);
+  const { user, logout } = useContext(AuthContext); // get current user from auth context
+  const [query, setQuery] = useState(""); // search input state
+  const [cards, setCards] = useState([]); // cards returned from scryfall state
   const [savedCards, setSavedCards] = useState(new Set()); // track saved card IDs
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); // loading state during search
 
   // fetch saved cards on load if logged in
   useEffect(() => {
@@ -18,10 +18,11 @@ export default function SearchCards() {
       return;
     }
 
+    // get all saved cards for a particular user
     const fetchSavedCards = async () => {
       try {
-        const res = await API.get("/cards/saved");
-        const ids = res.data.map((c) => c.scryfallId);
+        const res = await API.get("/cards/saved"); // get users cards from b-end
+        const ids = res.data.map((c) => c.scryfallId); // get SF ids and store as a Set
         setSavedCards(new Set(ids));
       } catch (err) {
         console.error(err);
@@ -31,11 +32,12 @@ export default function SearchCards() {
     fetchSavedCards();
   }, [user]);
 
+  // search Scryfall cards using backend proxy
   const search = async () => {
     if (!query.trim()) return;
     setLoading(true);
     try {
-      const res = await API.get(`/cards/sf/search?q=${query}`);
+      const res = await API.get(`/cards/sf/search?q=${query}`); // /sf/ denotes SF API
       setCards(res.data || []);
       if (res.data?.length === 0) toast.info("No results found");
     } catch (err) {
@@ -46,6 +48,7 @@ export default function SearchCards() {
     }
   };
 
+  // save or remove a card when clicked
   const handleCardClick = async (card) => {
     if (!user) {
       toast.info("Login to save cards");
@@ -60,6 +63,7 @@ export default function SearchCards() {
           data: { scryfallId: card.id },
         });
 
+        // remove card from saved cards/ card vault
         setSavedCards((prev) => {
           const copy = new Set(prev);
           copy.delete(card.id);
@@ -67,7 +71,7 @@ export default function SearchCards() {
         });
 
         toast.info(`${card.name} removed from saved cards`);
-      } else {
+      } else { // save card and add to Set
         console.log("Saving card:", card.id, card.name);
         await API.post("/cards/save", { scryfallId: card.id });
         setSavedCards((prev) => new Set(prev).add(card.id));
@@ -85,6 +89,7 @@ export default function SearchCards() {
       <h2>Card Vault owner: {user ? user.userName : "Guest"} </h2>
       <h3>{user ? "Search Cards to store in your vault" : "Search for a MTG Card"}</h3>
 
+      {/* search input */}
       <input
         type="text"
         value={query}
@@ -92,10 +97,13 @@ export default function SearchCards() {
         placeholder="Search MTG cards"
         onKeyDown={(e) => e.key === "Enter" && search()}
       />
+
+      {/* search button */}
       <button onClick={search} disabled={!query.trim()}>
         Search
       </button>
 
+      {/* card results - TODO replace this using Card components */}
       <ul style={{ display: "flex", flexWrap: "wrap", listStyleType: "none"}}>
         {cards.map((card) => (
           <li

@@ -2,10 +2,12 @@ import { useState } from "react";
 import API from "../../api/axios";
 import { toast } from "react-toastify";
 
+// card/s returned from search component
 export default function CollectionSearchCard({ card, collectionId, onSaved, onAdd }) {
   const [saving, setSaving] = useState(false);
   const [hovered, setHovered] = useState(false);
 
+  // add card to collection
   const handleSave = async () => {
     if (saving) return;
     setSaving(true);

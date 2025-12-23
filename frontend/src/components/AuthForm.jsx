@@ -4,25 +4,33 @@ import { AuthContext } from "../context/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 
 export default function AuthForm({ type }) {
+  // access login function from AuthContext
   const { login } = useContext(AuthContext);
+
   const navigate = useNavigate();
 
+  // form state
   const [userName, setUserName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  // handle form submission
   const submit = async (e) => {
     e.preventDefault();
 
     try {
+      // payload based on form type login - register
       const payload = type === "register"
         ? {userName, email, password}
         : {email, password};
 
+        // send auth request to backend
       const res = await API.post(`/auth/${type}`, payload);
 
+      // save user + token in global auth context
       login(res.data.user, res.data.token);
 
+      // redirect user after successful auth
       navigate("/search")
     } catch (err) {
       alert(err.response?.data?.message || err.message);

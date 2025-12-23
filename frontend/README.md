@@ -1,16 +1,27 @@
 # React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This is the Frontend of the application 
 
-Currently, two official plugins are available:
+npm run dev will run the react vite server at localhost:5173
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+It is a simple wireframe of the Backend development
+that allows users to 
+ - search for MTG cards using the Scryfall API when not logged in
+ - search and save cards to a users vault when logged in.
+ - having a users vault allows a lower rate limit to the Scryfall API 
+ - use the cards saved to their vault to populate collections.
+ - the collections part is scalable to incorporate the many types of MTG collections that exist.
 
-## React Compiler
+Users can:
+- save cards
+- delete cards
+- create collections
+- adjust card quantities per collection
+- validate their collections based on the rules applied by the MTG game
+- delete collections
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+User Notes:
+- by clicking the returned card from a search will save it to either the Vault or a specific collection depending on location of the search functionality
+- to validate collections click validate btn
+    - Standard: max of 4 copies
+    - Commander: a commander must be set (a commander must be a Legendary Creature)

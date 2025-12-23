@@ -2,6 +2,7 @@ import API from "../../api/axios";
 import CollectionSearchCard from "./CollectionSearchCard";
 import { toast } from "react-toastify";
 
+// component to search and add saved cards to a collection
 export default function CollectionCardSearch({
   collectionId,
   query,
@@ -10,20 +11,24 @@ export default function CollectionCardSearch({
   setResults,
   onCardSelect,
 }) {
+  // search saved cards via backend API
   const search = async () => {
-    if (!query.trim()) return;
+    if (!query.trim()) return; //stop empty search 
     try {
       const res = await API.get(`/cards/search?q=${query}`);
-      setResults(res.data);
+      setResults(res.data); // store search results
     } catch (err) {
+      // log and show error
       console.error("Search error", err);
       toast.error("Failed to search saved cards");
     }
   };
 
+  // add selected card to collection
   const handleAdd = async (cardId) => {
     if (!collectionId) return toast.error("No collection selected");
     await onCardSelect(cardId);
+    // clear reults after add
     setResults([]);
     setQuery("");
   };

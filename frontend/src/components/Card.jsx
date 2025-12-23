@@ -1,27 +1,33 @@
-// Card.jsx
 import { useContext, useState } from "react";
 import { AuthContext } from "../context/AuthContext";
 import API from "../api/axios";
 import { toast } from "react-toastify";
 
+// card component: displays a card and allows save/remove 
 export default function Card({
   card,
   initiallySaved = false,
   showSavedIndicator = true,
   enableToggle = true
 }) {
+  // current authenticated user
   const { user } = useContext(AuthContext);
+
+  // track saved state
   const [isSaved, setIsSaved] = useState(initiallySaved);
 
+  // handle clicking the card to save or remove 
   const handleClick = async () => {
     if (!enableToggle) return;
 
+    // check login to save cards
     if (!user) {
       toast.info("Login to save cards");
       return;
     }
 
     try {
+      // remove card from saved cards
       if (isSaved) {
         await API.delete("/cards/delete", {
           data: { scryfallId: card.scryfallId || card.id }
@@ -29,6 +35,7 @@ export default function Card({
         setIsSaved(false);
         toast.info(`${card.name} removed from saved cards`);
       } else {
+        // save card to users vault
         await API.post("/cards/save", {
           scryfallId: card.scryfallId || card.id
         });

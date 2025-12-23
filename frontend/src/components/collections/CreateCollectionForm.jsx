@@ -2,6 +2,7 @@ import { useState } from "react";
 import API from "../../api/axios";
 import { toast } from "react-toastify";
 
+// creat Collection form component
 export default function CreateCollectionForm({ onCreated }) {
   const [name, setName] = useState("");
   const [type, setType] = useState("Standard");
@@ -16,9 +17,9 @@ export default function CreateCollectionForm({ onCreated }) {
       toast.error(err.response?.data?.message || "Create failed");
     }
   };
-
+// TODO change to form 
   return (
-    <div>
+    <div> 
       <h3>Create Collection</h3>
       <input
         value={name}
