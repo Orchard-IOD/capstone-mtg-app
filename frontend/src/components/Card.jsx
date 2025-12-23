@@ -46,7 +46,7 @@ export default function Card({
       style={{
         margin: "0.5rem",
         cursor: enableToggle ? "pointer" : "default",
-        border: "1px solid #ccc", // 🔴 no green border anymore
+        border: "1px solid #ccc", 
         padding: "0.25rem",
         position: "relative",
         width: "150px"

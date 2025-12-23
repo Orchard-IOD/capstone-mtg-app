@@ -95,7 +95,6 @@ export default function CollectionCard({
       {/* Bottom actions */}
       <div
         style={{
-          marginTop: "auto",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",

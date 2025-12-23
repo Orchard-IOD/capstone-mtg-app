@@ -82,8 +82,8 @@ export default function SearchCards() {
 
   return (
     <div>
-      <h2>Card Vault owner: {user.userName} </h2>
-      <h3>Search Cards to store in your vault</h3>
+      <h2>Card Vault owner: {user ? user.userName : "Guest"} </h2>
+      <h3>{user ? "Search Cards to store in your vault" : "Search for a MTG Card"}</h3>
 
       <input
         type="text"
