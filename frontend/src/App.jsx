@@ -4,6 +4,7 @@ import { AuthProvider } from "./context/AuthContext";
 import AuthForm from "./components/AuthForm";
 import SearchCards from "./components/SearchCards";
 import CollectionsPage from "./components/collections/CollectionsPage";
+import CollectionDetail from "./components/collections/CollectionDetail";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
 import CardVault from "./components/CardVault"
@@ -30,6 +31,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <CollectionsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/collections/:id"
+            element={
+              <ProtectedRoute>
+                <CollectionDetail />
               </ProtectedRoute>
             }
           />

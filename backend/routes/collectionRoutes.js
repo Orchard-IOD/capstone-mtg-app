@@ -22,19 +22,19 @@ router.patch(
 
 // add card to collection (quantity forced to 1 internally)
 router.post(
-  "/:collectionId/add-card/:cardId",
+  "/:collectionId/cards/:cardId",
   Controllers.collectionController.addCardToCollection
 );
 
 // update card quantity (PATCH)
 router.patch(
-  "/:collectionId/update-card/:cardId/quantity",
+  "/:collectionId/cards/:cardId/quantity",
   Controllers.collectionController.updateCardQuantity
 );
 
 // remove card from collection
 router.delete(
-  "/:collectionId/remove-card/:cardId",
+  "/:collectionId/cards/:cardId",
   Controllers.collectionController.removeCardFromCollection
 );
 

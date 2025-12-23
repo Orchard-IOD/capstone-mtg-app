@@ -1,10 +1,17 @@
-module.exports = (collection) => {
+module.exports = (collection, options = {}) => {
   const errors = [];
   const warnings = [];
 
-  const cards = collection.cards || [];
+  if (options.partial) {
+    return { errors, warnings };
+  }
 
-  if (cards.length < 60) {
+  const totalCards = (collection.cards || []).reduce(
+    (sum, entry) => sum + (entry.quantity || 1),
+    0
+  );
+
+  if (totalCards < 60) {
     warnings.push("Standard decks must contain at least 60 cards.");
   }
 

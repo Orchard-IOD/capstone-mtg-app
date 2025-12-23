@@ -13,10 +13,15 @@ const banned = [
 
 module.exports = (collection) => {
   const errors = [];
+  const warnings = [];
 
-  for (const c of collection.cards) {
-    if (banned.includes(c.name))
-      errors.push(`"${c.name}" is banned in Standard.`);
+  for (const entry of collection.cards) {
+    const card = entry.card;
+    if (!card) continue;
+
+    if (banned.includes(card.name)) {
+      errors.push(`"${card.name}" is banned in Standard.`);
+    }
   }
 
   return { errors, warnings: [] };

@@ -79,9 +79,6 @@ export default function SearchCards() {
     }
   };
 
-  const handleEnterKey = (e) => {
-    if (e.key === "Enter") search();
-  };
 
   return (
     <div>

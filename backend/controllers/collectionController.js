@@ -70,7 +70,7 @@ exports.addCardToCollection = async (req, res) => {
     const testCollection = collection.toObject();
     testCollection.cards = [
       ...testCollection.cards,
-      { card: savedCard._id, quantity: 1 },
+      { card: savedCard.toObject(), quantity: 1 },
     ];
 
     // validate (skip Commander rules on add)
@@ -89,21 +89,7 @@ exports.addCardToCollection = async (req, res) => {
     // persist after validation
     collection.cards.push({ card: savedCard._id, quantity: 1 });
     await collection.save();
-
-    // // repopulate cards BEFORE validation
-    // await collection.populate("cards.card");
-
-    // // Only validate non-Commander decks on add-card
-    // if (collection.type !== "Commander") {
-    //   const { errors, warnings } = await validateCollection(collection);
-    //   if (errors.length) {
-    //     return res
-    //       .status(400)
-    //       .json({ message: "Collection validation failed", errors, warnings });
-    //   }
-    // }
-
-    // await collection.save();
+    await collection.populate("cards.card");
 
     const addedCard = collection.cards.find(
       (entry) => entry.card._id.toString() === savedCard._id.toString()
